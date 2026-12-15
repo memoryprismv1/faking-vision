@@ -209,8 +209,147 @@
             "type": "integer",
             "minimum": 0
           }
+        },
+        "observation": {
+          "$ref": "#/$defs/observation"
         }
       }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "region",
+        "visual_description"
+      ],
+      "additionalProperties": true,
+      "description": "Optional structured observation payload for a TD interval. The interval supplies observation_id and temporal bounds.",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "visual_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "interpretation": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unresolved"
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "packet_disposition": {
+          "type": "string",
+          "enum": [
+            "unresolved",
+            "committed",
+            "not_committed",
+            "rejected",
+            "deferred"
+          ]
+        },
+        "snapshot_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SNAP-"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "description"
+      ],
+      "additionalProperties": true,
+      "description": "Human-readable region plus an optional axis-aligned bounding box in source pixels or normalized 0–1 coordinates.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_space": {
+          "type": "string",
+          "enum": [
+            "pixels",
+            "normalized"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "x"
+                ]
+              },
+              {
+                "required": [
+                  "y"
+                ]
+              },
+              {
+                "required": [
+                  "width"
+                ]
+              },
+              {
+                "required": [
+                  "height"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "coordinate_space",
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        }
+      ]
     }
   }
 }
