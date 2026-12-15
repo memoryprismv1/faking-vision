@@ -4,6 +4,7 @@ on:
   push:
     branches: [claude-updates-1]
     paths:
+      - "HOW_TO_USE.md"
       - "SPECIFICATION/FV_*_Schema.json"
       - "SPECIFICATION/FV_Core_Packet_Schemas.md"
       - "TOOLS/fv_validate_packet_schemas.py"
