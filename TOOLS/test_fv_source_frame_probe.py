@@ -154,16 +154,9 @@ class SourceFrameProbeTests(unittest.TestCase):
             path = Path(tmp) / "stable.png"
             self._make_unfamiliar_scene(path)
             result = probe_image(path, min_region_pixels=20)
-            first = build_td_intervals(result, "SRC-123abc", 4)
-            second = build_td_intervals(result, "SRC-123abc", 4)
-        self.assertEqual(
-            [item["observation_id"] for item in first],
-            [item["observation_id"] for item in second],
-        )
-        self.assertEqual(
-            len({item["observation_id"] for item in first}),
-            len(first),
-        )
+            first = build_td_interval(result, "SRC-123abc", 4, 1)
+            second = build_td_interval(result, "SRC-123abc", 4, 1)
+        self.assertEqual(first["observation_id"], second["observation_id"])
 
     def test_td_observation_export_rejects_missing_or_invalid_source_coordinates(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -171,11 +164,13 @@ class SourceFrameProbeTests(unittest.TestCase):
             self._make_unfamiliar_scene(path)
             result = probe_image(path, min_region_pixels=20)
         with self.assertRaises(ValueError):
-            build_td_intervals(result, "not-a-typed-id", 0)
+            build_td_interval(result, "not-a-typed-id", 0, 0)
         with self.assertRaises(ValueError):
-            build_td_intervals(result, "SRC-123abc", -1)
+            build_td_interval(result, "SRC-123abc", -1, 0)
         with self.assertRaises(ValueError):
-            build_td_intervals(result, "SRC-123abc", True)
+            build_td_interval(result, "SRC-123abc", True, 0)
+        with self.assertRaises(ValueError):
+            build_td_interval(result, "SRC-123abc", 0, len(result["regions"]))
 
     def test_cli_can_emit_td_intervals_for_a_video_frame(self):
         with tempfile.TemporaryDirectory() as tmp:
