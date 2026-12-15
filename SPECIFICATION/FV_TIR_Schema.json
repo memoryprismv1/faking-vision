@@ -47,6 +47,10 @@
           },
           "disposition": {
             "type": "string"
+          },
+          "resolved_entity_id": {
+            "$ref": "#/$defs/typedId",
+            "description": "Optional OI canonical_id when this candidate has been resolved as, or merged into, that packet entity. Its presence records identity resolution, not processing-priority promotion."
           }
         }
       }
