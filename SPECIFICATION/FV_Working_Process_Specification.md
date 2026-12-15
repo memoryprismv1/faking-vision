@@ -421,6 +421,24 @@ The observation record is the bridge between raw source and packet. It must pres
 
 The analyst must be able to answer: 'What in the source caused this packet field to exist?' If the answer is only 'because that is what the scene normally contains,' the field is not source-grounded.
 
+## 7.0A Structured video observation payload
+
+For video, the observation remains a record within its TD timeline interval. The interval's `observation_id` and temporal bounds identify the observation; an optional `observation` object carries the structured descriptive fields:
+
+- `source_id`: MUST identify the same source declared by `TD.source.source_id`.
+- `region`: MUST include a human-readable `description`. It MAY include an axis-aligned bounding box using `coordinate_space` (`pixels` or `normalized`), `x`, `y`, `width`, and `height`. If any box coordinate is supplied, all four coordinates and the coordinate space are required. Pixel coordinates are measured from the source image's top-left; normalized coordinates use the source extent from 0 to 1. Width and height are positive extents, not bottom-right coordinates.
+- `visual_description`: MUST state the visible structure or event without silently converting interpretation into observation.
+- `candidate_id`: optional typed candidate reference where one exists.
+- `interpretation`: optional interpretation, kept distinct from the visual description.
+- `confidence`: optional `low`, `medium`, `high`, or `unresolved`.
+- `alternatives[]`: optional competing interpretations.
+- `packet_disposition`: optional `unresolved`, `committed`, `not_committed`, `rejected`, or `deferred`.
+- `snapshot_refs[]`: optional references to preserved or analytical snapshot records in the packet manifest.
+
+The interval itself supplies time/frame bounds and `evidence_frames[]`; do not duplicate those values in the observation payload. Evidence frames MUST remain within both the interval and source bounds. When both pixel dimensions and a bounding box are available, the box MUST remain within the source frame. The validator checks these structural relationships; it does not decide whether the description or interpretation is visually correct.
+
+The nested `observation` payload is additive and optional to preserve existing TD packets. A legacy interval with an `observation_id` but no nested payload remains readable and is reported as legacy/unstructured, not treated as invalid. New or materially revised video observations SHOULD use the structured payload. Do not fabricate a region, candidate, or interpretation to satisfy a schema.
+
 ## 7.1 Assertion-level evidence links
 
 OI MAY carry an additive `assertion_evidence[]` array on an entity. Each entry links one material assertion to its evidence without changing the existing value shape in `properties`, `behaviour`, or other OI fields:
