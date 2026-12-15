@@ -223,6 +223,17 @@ class CrossFileTests(unittest.TestCase):
             self.assertTrue(any("unknown TIR candidate_id" in e for e in report["errors"]))
             self.assertTrue(any("unknown OI canonical_id" in e for e in report["errors"]))
 
+    def test_rejected_candidate_cannot_resolve_to_oi_entity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            (root/"TIR.json").write_text(json.dumps({"candidates":[
+                {"candidate_id":"CAND-test","status":"rejected","resolution_status":"rejected",
+                 "resolved_entity_id":"PKT-test-OBJ-a1"}
+            ]}))
+            report=check_packet(root)
+            self.assertEqual(report["candidate_lineage_integrity"], "FAIL")
+            self.assertTrue(any("rejected resolution_status" in e for e in report["errors"]))
+
     def test_candidate_lineage_rejects_conflicting_reverse_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
