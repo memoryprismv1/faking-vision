@@ -66,6 +66,14 @@ FV operations produce actual artifacts, not merely prose responses.
 
 **Batch audit is separate:** the offline `TOOLS/fv_audit_batch.py` utility aggregates existing audit reports. It is not a native `fv audit batch` skill command and does not re-audit media.
 
+**Experimental source-frame probe:** `TOOLS/fv_source_frame_probe.py` is a separate, label-free image-measurement utility for testing source-first observation. Run:
+
+```bash
+python TOOLS/fv_source_frame_probe.py path/to/source-image.png --max-side 512 --min-region-pixels 16
+```
+
+It reports connected colour regions, bounding boxes, centroids, mean RGB values, and the image scaling used. It does not identify semantic objects, infer identity, track objects across frames, or validate FV packet claims. Treat its regions as candidate measurements only; it is not a replacement for the FV Working Process Specification or a general-purpose vision model.
+
 When file creation and packaging are available, do not substitute a textual dump of the packet for the packet ZIP. Do not simulate file creation by printing what the files would contain.
 
 ## FV command map
