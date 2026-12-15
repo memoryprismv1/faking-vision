@@ -357,6 +357,60 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(report["cross_packet_identity_integrity"],"FAIL")
             self.assertTrue(any("maps to multiple merged OI identities" in e for e in report["errors"]))
 
+    def _add_transitive_cross_packet_fixture(self, root):
+        tir = {
+            "source_packets": [
+                {"packet_id": f"PKT-source-{suffix}", "entity_ids": [f"PKT-source-{suffix}-OBJ-{suffix}"]}
+                for suffix in ("a", "b", "c")
+            ],
+            "cross_packet_correspondence": []
+        }
+        source_refs = [
+            {"packet_id": f"PKT-source-{suffix}", "canonical_id": f"PKT-source-{suffix}-OBJ-{suffix}"}
+            for suffix in ("a", "b", "c")
+        ]
+        for index, pair in enumerate(((0, 1), (1, 2))):
+            tir["cross_packet_correspondence"].append({
+                "correspondence_id": f"CORR-chain-{index}",
+                "source_entity_refs": [source_refs[pair[0]], source_refs[pair[1]]],
+                "investigation_status": "concluded",
+                "hypotheses": [{
+                    "hypothesis_id": f"HYP-chain-{index}",
+                    "source_entity_refs": [source_refs[pair[0]], source_refs[pair[1]]],
+                    "relation": "same_instance",
+                    "status": "confirmed"
+                }]
+            })
+        (root / "TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+        oi = json.loads((root / "OI.json").read_text())
+        oi["entities"][0]["source_entity_refs"] = [source_refs[0], source_refs[2]]
+        (root / "OI.json").write_text(json.dumps(oi), encoding="utf-8")
+        return tir
+
+    def test_cross_packet_oi_merge_accepts_transitive_same_instance_chain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.make_packet(root)
+            self._add_transitive_cross_packet_fixture(root)
+            report = check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"], "CHECKED", report["errors"])
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
+    def test_transitive_same_instance_sources_cannot_split_across_oi_entities(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.make_packet(root)
+            self._add_transitive_cross_packet_fixture(root)
+            oi = json.loads((root / "OI.json").read_text())
+            oi["entities"].append({
+                "canonical_id": "PKT-test-OBJ-a2", "properties": {}, "uncertainty": [],
+                "source_entity_refs": [
+                    {"packet_id": "PKT-source-c", "canonical_id": "PKT-source-c-OBJ-c"}
+                ]
+            })
+            (root / "OI.json").write_text(json.dumps(oi), encoding="utf-8")
+            report = check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"], "FAIL")
+            self.assertTrue(any("different merged OI identities" in error for error in report["errors"]))
+
     def test_legacy_correspondence_notes_remain_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
