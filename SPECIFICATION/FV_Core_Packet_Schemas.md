@@ -43,7 +43,7 @@ This checks every present packet file that has a schema, including provenance an
 
 The validator also reports inventory closure and bounded evidence-reference integrity:
 - `OI.json.inventory_lock: true` is treated as an explicit inventory lock. A false value or explanatory string is treated as unlocked and blocks compilation; a missing or invalid value leaves compilation readiness unresolved. A locked inventory with unresolved OI identity references is reported as broken and blocks compilation.
-- Explicit TD evidence-frame references and snapshot-manifest source frame/time and `related_ids` references are checked against available source bounds, preserved files, hashes, and declared OI identities.
+- Explicit TD evidence-frame references and snapshot-manifest source frame/time, hashes, paths, and `related_ids` references are checked against available source bounds, preserved files, and declared OI identities. The report distinguishes `CHECKED`, `PARTIAL`, `FAIL`, and `NOT_ASSESSABLE`; missing source bounds are counted as unverifiable rather than silently passed.
 - These checks validate reference integrity, not whether an observation genuinely supports a semantic claim. The current specification does not define a normalized per-assertion evidence-reference field in OI, so the report marks per-assertion semantic traceability as `NOT_ASSESSED` rather than claiming it passed.
 - Legacy packets without an explicit inventory lock remain structurally assessable, but compilation readiness is unresolved until closure is declared.
 
