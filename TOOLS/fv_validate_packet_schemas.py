@@ -280,6 +280,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         if isinstance(record, dict) and isinstance(record.get("snapshot_id"), str)
     }
     assertion_evidence_count = 0
+    assertion_evidence_record_count = 0
     assertion_evidence_errors = []
     if isinstance(oi, dict):
         for ei, entity in enumerate(_as_list(oi.get("entities"))):
@@ -287,6 +288,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             for ai, assertion in enumerate(_as_list(entity.get("assertion_evidence"))):
                 if not isinstance(assertion, dict): continue
                 where = f"OI.entities[{ei}].assertion_evidence[{ai}]"
+                assertion_evidence_record_count += 1
                 pointer = assertion.get("assertion_path")
                 if isinstance(pointer, str) and not _json_pointer_exists(entity, pointer):
                     message = f"{where}.assertion_path does not resolve within its entity: {pointer}"
@@ -340,7 +342,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         warnings.append("OI inventory_lock is false or explains that the inventory is not final; compilation is blocked")
     elif inventory_state in ("UNDECLARED", "INVALID"):
         warnings.append("OI inventory closure is not explicitly established; compilation readiness is unresolved")
-    assertion_evidence_integrity = "FAIL" if assertion_evidence_errors else ("CHECKED" if assertion_evidence_count else "NOT_ASSESSABLE")
+    assertion_evidence_integrity = "FAIL" if assertion_evidence_errors else ("CHECKED" if assertion_evidence_record_count else "NOT_ASSESSABLE")
     if assertion_evidence_integrity == "NOT_ASSESSABLE":
         warnings.append("No OI assertion_evidence records were available; per-assertion traceability remains not assessable")
 
@@ -354,7 +356,8 @@ def check_packet(packet: Path, validators=None, require_td=False):
         warnings.append(f"{evidence_reference_unverifiable_count} evidence reference(s) could not be bounded because source duration/frame-count metadata was unavailable")
     if evidence_reference_integrity == "NOT_ASSESSABLE":
         warnings.append("No explicit source-frame or snapshot-to-identity references were available for evidence-reference integrity checks")
-    warnings.append("Per-assertion semantic evidence traceability is not assessed: the specification does not define a normalized OI evidence-reference field")
+    if assertion_evidence_record_count:
+        warnings.append("Assertion evidence links are structurally checked only; semantic support by the cited source has not been established")
 
     if errors or dispute_gate == "BLOCKED" or inventory_closure in ("UNLOCKED", "BROKEN"):
         gate = "BLOCKED"
@@ -378,7 +381,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
-                "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
+                "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
 def write_report(reports, destination: Path, packets: list[Path]) -> Path:
