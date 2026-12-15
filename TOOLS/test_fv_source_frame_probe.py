@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from TOOLS.fv_source_frame_probe import build_td_interval, main, probe_image
+from TOOLS.fv_validate_packet_schemas import check_packet
 
 
 class SourceFrameProbeTests(unittest.TestCase):
@@ -187,6 +188,44 @@ class SourceFrameProbeTests(unittest.TestCase):
         self.assertEqual(result["td_timeline_interval"]["evidence_frames"], [9])
         self.assertEqual(result["td_timeline_interval"]["observation"]["source_id"], "SRC-123abc")
 
+
+    def test_exported_td_observation_passes_packet_validator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frame_path = root / "frame.png"
+            self._make_unfamiliar_scene(frame_path)
+            probe = probe_image(frame_path, min_region_pixels=20)
+            interval = build_td_interval(probe, "SRC-123abc", 9, 1)
+
+            (root / "OI.json").write_text(json.dumps({
+                "packet_id": "PKT-test",
+                "entities": [{
+                    "canonical_id": "PKT-test-OBJ-a1",
+                    "properties": {},
+                    "uncertainty": [],
+                }],
+            }), encoding="utf-8")
+            (root / "MSRM.json").write_text(json.dumps({
+                "packet_id": "PKT-test",
+                "scenes": [],
+            }), encoding="utf-8")
+            (root / "TD.json").write_text(json.dumps({
+                "packet_id": "PKT-test",
+                "source": {
+                    "source_id": "SRC-123abc",
+                    "frame_count": 25,
+                    "duration_s": 1.0,
+                    "dimensions": "128x96",
+                },
+                "timeline": [interval],
+            }), encoding="utf-8")
+            (root / "dispute.json").write_text('{"status":"none"}', encoding="utf-8")
+
+            report = check_packet(root, require_td=True)
+
+        self.assertEqual(report["result"], "PASS", report["errors"])
+        self.assertEqual(report["observation_record_integrity"], "CHECKED")
+        self.assertEqual(report["evidence_reference_integrity"]["status"], "CHECKED")
 
 
 if __name__ == "__main__":
