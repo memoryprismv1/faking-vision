@@ -311,6 +311,16 @@ Do not commit a correspondence hypothesis as a persistent identity until the ava
 
 Record the evidence used for the identity decision.
 
+### Structured correspondence records
+
+TIR MAY retain structured `correspondence_investigations[]` alongside its richer free-form investigation notes. Each structured investigation identifies the candidate set under examination and contains one or more competing hypotheses. A hypothesis identifies its candidate set, relation (`same_instance`, `distinct_instances`, `component_of`, or `appearance_of`), current status, discriminating component evidence, what was searched for, what was observed, and source observation/snapshot references. Component evidence quality is `high`, `weak`, or `transient`.
+
+Hypotheses remain provisional when proposed, strengthened, weakened, rejected, or unresolved. Only a `confirmed` hypothesis asserts a correspondence conclusion for structural consistency checks. A confirmed `same_instance` hypothesis must not collapse candidates already resolved to different OI canonical identities. A confirmed `distinct_instances` hypothesis must not place candidates under the same OI canonical identity. Contradictory confirmed conclusions for the same candidate pair are invalid. These checks detect contradictions; they do not determine whether the visual evidence warrants confirmation.
+
+Candidate order is significant for directional `component_of` and `appearance_of` relations: the first candidate is the component/appearance and the second is the host entity. For `same_instance` and `distinct_instances`, candidate order has no semantic significance. Correspondence does not itself merge candidates, create an OI entity, or override candidate resolution status. Packet commitment remains a separate evidence-gated decision.
+
+Legacy free-form correspondence investigations remain accepted. Their contents are not upgraded or interpreted as structured hypotheses by the validator.
+
 ## 5.5 Pass 5 — packet commitment
 
 Only after observation and candidate resolution should information be committed to the reconstruction packet. This is distinct from candidate/object promotion, which allocates additional processing effort and does not itself establish a packet fact.
