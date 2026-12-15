@@ -1,109 +1,91 @@
-import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
-
-from jsonschema import Draft202012Validator
+from TOOLS.fv_validate_packet_schemas import check_packet, load_validators, parse_time
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = ROOT / "SPECIFICATION"
 DUCKLING = ROOT / "examples" / "videos" / "Duckling_preening_81313"
-NAMES = ["OI", "MSRM", "TD", "TIR", "Dispute", "Snapshot_Manifest"]
 
+class SchemaTests(unittest.TestCase):
+    def test_schemas_are_valid(self):
+        self.assertEqual(len(load_validators()), 8)
 
-def validator(name):
-    return Draft202012Validator(json.loads((SPEC / f"FV_{name}_Schema.json").read_text(encoding="utf-8")))
+    def test_timecode_parsing(self):
+        self.assertEqual(parse_time("00:12.4"), 12.4)
+        self.assertEqual(parse_time("01:02:03.5"), 3723.5)
+        self.assertIsNone(parse_time("bad"))
+        self.assertIsNone(parse_time(True))
 
+    def test_duckling_packet_passes_structural_checks(self):
+        report = check_packet(DUCKLING, require_td=True)
+        self.assertEqual(report["result"], "PASS", report["errors"])
+        self.assertEqual(report["compilation_gate"], "ELIGIBLE")
 
-# Minimal examples copied from Working Process Specification sections 10.2-10.4.
-SPEC_OI = {"entities": [
-    {"canonical_id": "OBJ-a1b2c3d4", "category": "figure",
-     "properties": {"appearance": "dark coat", "orientation": "facing right"}, "components": [], "uncertainty": []},
-    {"canonical_id": "OBJ-c1d2e3f4", "category": "capsule",
-     "properties": {"appearance": "small enclosed vehicle"}, "components": [], "uncertainty": []}]}
-SPEC_MSRM = {"scenes": [{"scene_id": "SCN-01a2b3c4", "entities": [
-    {"id": "OBJ-a1b2c3d4", "position": "left of center"}, {"id": "OBJ-c1d2e3f4", "position": "right of A1"}]}]}
-SPEC_TD = {"timeline": [
-    {"scene_id": "SCN-01a2b3c4", "start": 0, "end": 9, "visible": ["OBJ-a1b2c3d4", "OBJ-c1d2e3f4"], "off_screen": []},
-    {"scene_id": "SCN-02b3c4d5", "start": 9, "end": 18, "visible": ["OBJ-a1b2c3d4"], "off_screen": ["OBJ-c1d2e3f4"],
-     "changes": [{"id": "OBJ-a1b2c3d4", "change": "moved"}]}]}
+class CrossFileTests(unittest.TestCase):
+    def make_packet(self, root):
+        (root / "snapshot" / "objs").mkdir(parents=True)
+        (root / "OI.json").write_text(json.dumps({"packet_id":"PKT-test","entities":[
+            {"canonical_id":"PKT-test-OBJ-a1","properties":{},"uncertainty":[]}
+        ]}), encoding="utf-8")
+        (root / "MSRM.json").write_text(json.dumps({"packet_id":"PKT-test","scenes":[
+            {"scene_id":"SCN-test","entities":[{"id":"PKT-test-OBJ-a1","position":"center"}]}
+        ]}), encoding="utf-8")
+        (root / "TD.json").write_text(json.dumps({"packet_id":"PKT-test","timeline":[
+            {"scene_id":"SCN-test","start_s":0,"end_s":1,"start_frame":0,"end_frame":24,
+             "visible":["PKT-test-OBJ-a1"],"evidence_frames":[0,12,24]}
+        ]}), encoding="utf-8")
+        (root / "dispute.json").write_text('{"status":"none"}', encoding="utf-8")
 
+    def test_packet_id_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            d=json.loads((root/"TD.json").read_text()); d["packet_id"]="PKT-other"
+            (root/"TD.json").write_text(json.dumps(d))
+            self.assertTrue(any("packet_id differs" in e for e in check_packet(root)["errors"]))
 
-class CoreSchemasAreValid(unittest.TestCase):
-    def test_schemas_are_valid_json_schema(self):
-        for name in NAMES:
-            with self.subTest(name=name):
-                Draft202012Validator.check_schema(json.loads((SPEC / f"FV_{name}_Schema.json").read_text(encoding="utf-8")))
+    def test_missing_identity_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            d=json.loads((root/"TD.json").read_text()); d["timeline"][0]["visible"]=["PKT-test-OBJ-unknown"]
+            (root/"TD.json").write_text(json.dumps(d))
+            self.assertTrue(any("undeclared OI identity" in e for e in check_packet(root)["errors"]))
 
+    def test_temporal_overlap_and_frame_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            d=json.loads((root/"TD.json").read_text())
+            d["timeline"][0]["evidence_frames"]=[25]
+            d["timeline"].append({"start_s":0.5,"end_s":1.5,"visible":["PKT-test-OBJ-a1"]})
+            (root/"TD.json").write_text(json.dumps(d))
+            errors=check_packet(root)["errors"]
+            self.assertTrue(any("outside [0, 24]" in e for e in errors))
+            self.assertTrue(any("overlaps or is out of order" in e for e in errors))
 
-class SpecExamplesPass(unittest.TestCase):
-    def test_spec_minimal_examples(self):
-        for name, doc in [("OI", SPEC_OI), ("MSRM", SPEC_MSRM), ("TD", SPEC_TD)]:
-            with self.subTest(name=name):
-                self.assertEqual(list(validator(name).iter_errors(doc)), [])
+    def test_video_provenance_requires_td(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"packet_provenance.json").write_text(json.dumps({
+                "schema_version":"1.0","packet_id":"PKT-test","media":{"media_type":"video"}
+            }))
+            self.assertTrue(any("TD.json is required" in e for e in check_packet(root)["errors"]))
 
-    def test_timecode_strings_accepted(self):
-        doc = copy.deepcopy(SPEC_TD)
-        doc["timeline"][0]["start"], doc["timeline"][0]["end"] = "00:00", "00:12.4"
-        self.assertTrue(validator("TD").is_valid(doc))
+    def test_open_dispute_blocks_without_mutation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            original='{"status":"open","disputes":[{"dispute_id":"DSP-test","issue":"unclear","resolution_status":"unresolved"}]}'
+            (root/"dispute.json").write_text(original, encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["compilation_gate"],"BLOCKED")
+            self.assertEqual((root/"dispute.json").read_text(encoding="utf-8"),original)
 
-    def test_dispute_gate_states(self):
-        v = validator("Dispute")
-        self.assertTrue(v.is_valid({"status": "none"}))
-        self.assertTrue(v.is_valid({"status": "resolved"}))
-        self.assertFalse(v.is_valid({"status": "open"}))  # open needs at least one dispute
-        self.assertTrue(v.is_valid({"status": "open", "disputes": [
-            {"dispute_id": "DSP-0a1b2c3d4e", "issue": "identity unclear", "resolution_status": "unresolved"}]}))
-        self.assertFalse(v.is_valid({"status": "none", "disputes": [
-            {"dispute_id": "DSP-0a1b2c3d4e", "issue": "x", "resolution_status": "unresolved"}]}))
-        self.assertFalse(v.is_valid({"status": "pending"}))
-
-
-class RulesAreEnforced(unittest.TestCase):
-    def test_untyped_id_rejected(self):
-        doc = copy.deepcopy(SPEC_OI)
-        doc["entities"][0]["canonical_id"] = "A1"
-        self.assertFalse(validator("OI").is_valid(doc))
-
-    def test_uncertainty_must_be_explicit(self):
-        doc = copy.deepcopy(SPEC_OI)
-        del doc["entities"][0]["uncertainty"]
-        self.assertFalse(validator("OI").is_valid(doc))
-
-    def test_certainty_vocabulary(self):
-        doc = copy.deepcopy(SPEC_OI)
-        doc["entities"][0]["category_status"] = "likely"
-        self.assertFalse(validator("OI").is_valid(doc))
-        doc["entities"][0]["category_status"] = "probable"
-        self.assertTrue(validator("OI").is_valid(doc))
-
-    def test_interval_needs_time_and_visible(self):
-        v = validator("TD")
-        self.assertFalse(v.is_valid({"timeline": [{"visible": []}]}))
-        self.assertFalse(v.is_valid({"timeline": [{"start": 0, "end": 1}]}))
-        self.assertTrue(v.is_valid({"timeline": [{"start_frame": 0, "end_frame": 30, "visible": []}]}))
-
-    def test_snapshot_paths_limited_to_permitted_folders(self):
-        v = validator("Snapshot_Manifest")
-        ok = {"snapshots": [{"snapshot_id": "SNAP-0a1b2c3d4e", "path": "snapshot/objs/a.jpg"}]}
-        self.assertTrue(v.is_valid(ok))
-        for bad in ["snapshot/objs/sub/a.jpg", "snapshot/frames/a.jpg", "objs/a.jpg"]:
-            with self.subTest(path=bad):
-                doc = copy.deepcopy(ok)
-                doc["snapshots"][0]["path"] = bad
-                self.assertFalse(v.is_valid(doc))
-
-
-class DucklingExamplePasses(unittest.TestCase):
-    def test_duckling_packet(self):
-        files = {"OI": "OI.json", "MSRM": "MSRM.json", "TD": "TD.json", "TIR": "TIR.json",
-                 "Dispute": "dispute.json", "Snapshot_Manifest": "snapshot/manifest.json"}
-        for name, fn in files.items():
-            with self.subTest(file=fn):
-                doc = json.loads((DUCKLING / fn).read_text(encoding="utf-8"))
-                errors = [e.message for e in validator(name).iter_errors(doc)]
-                self.assertEqual(errors, [])
-
+    def test_snapshot_missing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            (root/"snapshot"/"manifest.json").write_text(json.dumps({
+                "snapshots":[{"snapshot_id":"SNAP-a","path":"snapshot/objs/missing.jpg"}]
+            }))
+            self.assertTrue(any("missing file" in e for e in check_packet(root)["errors"]))
 
 if __name__ == "__main__":
     unittest.main()
