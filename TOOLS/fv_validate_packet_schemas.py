@@ -771,11 +771,21 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 message = f"OI source entity {key} maps to multiple merged OI identities"
                 errors.append(message); cross_packet_errors.append(message)
             source_entity_mappings[key] = target_id
-    for pair, where in cross_same_pairs:
-        mapped = {source_entity_mappings[ref] for ref in pair if ref in source_entity_mappings}
-        if len(mapped) > 1:
-            message = f"{where} confirms same_instance but source entities map to different merged OI identities"
+    # Every source entity in one confirmed same-instance component must map
+    # to at most one merged OI identity, including transitive chains.
+    component_targets = {}
+    for source_ref, target_id in source_entity_mappings.items():
+        root = cross_root(source_ref)
+        if root in component_targets and component_targets[root][0] != target_id:
+            previous_target, previous_ref = component_targets[root]
+            message = (
+                f"confirmed same_instance source entities {previous_ref} and "
+                f"{source_ref} map to different merged OI identities "
+                f"({previous_target} and {target_id})"
+            )
             errors.append(message); cross_packet_errors.append(message)
+        else:
+            component_targets[root] = (target_id, source_ref)
     for pair, where in cross_distinct_pairs:
         a, b = (source_entity_mappings.get(ref) for ref in pair)
         if a is not None and a == b:
@@ -788,8 +798,8 @@ def check_packet(packet: Path, validators=None, require_td=False):
             for i in range(len(refs)):
                 for j in range(i+1, len(refs)):
                     pair = tuple(sorted((refs[i], refs[j])))
-                    if pair not in {p for p, _ in cross_same_pairs}:
-                        message = f"OI.entities[{ei}] combines source entities {pair} without a confirmed same_instance hypothesis"
+                    if cross_root(pair[0]) != cross_root(pair[1]):
+                        message = f"OI.entities[{ei}] combines source entities {pair} without a confirmed same_instance chain"
                         errors.append(message); cross_packet_errors.append(message)
     cross_packet_integrity = (
         "FAIL" if cross_packet_errors else
