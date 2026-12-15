@@ -127,6 +127,45 @@ class CrossFileTests(unittest.TestCase):
             report=check_packet(root)
             self.assertEqual(report["evidence_reference_integrity"]["per_assertion_traceability"], "NOT_ASSESSED")
 
+    def test_assertion_evidence_resolves_observation_and_snapshot_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"][0]["properties"]["appearance"]="blue chair"
+            oi["entities"][0]["assertion_evidence"]=[{
+                "assertion_path":"/properties/appearance",
+                "evidence_kind":"direct",
+                "observation_refs":["OBS-test"],
+                "snapshot_refs":["SNAP-test"]
+            }]
+            (root/"OI.json").write_text(json.dumps(oi))
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["observation_id"]="OBS-test"
+            (root/"TD.json").write_text(json.dumps(td))
+            asset=root/"snapshot"/"objs"/"evidence.jpg"
+            asset.write_bytes(b"evidence")
+            (root/"snapshot"/"manifest.json").write_text(json.dumps({
+                "snapshots":[{"snapshot_id":"SNAP-test","path":"snapshot/objs/evidence.jpg"}]
+            }))
+            report=check_packet(root)
+            self.assertEqual(report["assertion_evidence_integrity"], "CHECKED")
+            self.assertEqual(report["evidence_reference_integrity"]["assertion_reference_count"], 2)
+
+    def test_assertion_evidence_rejects_dangling_refs_and_missing_claim_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"][0]["assertion_evidence"]=[{
+                "assertion_path":"/properties/not_present",
+                "evidence_kind":"direct",
+                "observation_refs":["OBS-missing"]
+            }]
+            (root/"OI.json").write_text(json.dumps(oi))
+            report=check_packet(root)
+            self.assertEqual(report["assertion_evidence_integrity"], "FAIL")
+            self.assertTrue(any("does not resolve within its entity" in e for e in report["errors"]))
+            self.assertTrue(any("unknown TD observation_id" in e for e in report["errors"]))
+
     def test_open_dispute_blocks_without_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
