@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from TOOLS.fv_validate_packet_schemas import check_packet, load_validators, parse_time
+from TOOLS.fv_validate_packet_schemas import check_packet, load_validators, parse_time, main
 
 ROOT = Path(__file__).resolve().parents[1]
 DUCKLING = ROOT / "examples" / "videos" / "Duckling_preening_81313"
@@ -149,6 +149,29 @@ class CrossFileTests(unittest.TestCase):
                 "snapshots":[{"snapshot_id":"SNAP-a","path":"snapshot/objs/missing.jpg"}]
             }))
             self.assertTrue(any("missing file" in e for e in check_packet(root)["errors"]))
+
+    def test_cli_writes_json_validation_report_outside_packet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "packet"
+            root.mkdir()
+            self.make_packet(root)
+            destination = Path(tmp) / "reports" / "validation_report.json"
+            result = main(["--report", str(destination), str(root)])
+            self.assertEqual(result, 0)
+            artifact = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(len(artifact), 1)
+            self.assertEqual(artifact[0]["result"], "PASS")
+            self.assertEqual(artifact[0]["packet"], str(root))
+
+    def test_cli_rejects_report_inside_packet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_packet(root)
+            destination = root / "validation_report.json"
+            with self.assertRaises(SystemExit) as raised:
+                main(["--report", str(destination), str(root)])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertFalse(destination.exists())
 
 if __name__ == "__main__":
     unittest.main()
