@@ -636,7 +636,7 @@ class CrossFileTests(unittest.TestCase):
                 "visual_description":"red object","candidate_id":"CAND-a"
             }
             second=dict(td["timeline"][0])
-            second.update({"start_s":1,"end_s":2,"start_frame":24,"end_frame":48,
+            second.update({"start_s":1,"end_s":2,"start_frame":24,"end_frame":48,"evidence_frames":[24,36,48],
                 "observation_id":"OBS-b","observation":{
                     "source_id":"SRC-test","region":{"description":"later view"},
                     "visual_description":"same object now blue","candidate_id":"CAND-b"
