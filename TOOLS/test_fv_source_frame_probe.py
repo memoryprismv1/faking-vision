@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from TOOLS.fv_source_frame_probe import main, probe_image
+from TOOLS.fv_source_frame_probe import build_td_intervals, main, probe_image
 
 
 class SourceFrameProbeTests(unittest.TestCase):
@@ -124,6 +124,79 @@ class SourceFrameProbeTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(result["source"], str(path))
         self.assertIn("regions", result)
+
+    def test_source_coordinates_and_td_observation_records_are_machine_checkable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scaled.png"
+            image = Image.new("RGB", (800, 400), (180, 180, 180))
+            ImageDraw.Draw(image).rectangle((100, 80, 299, 279), fill=(210, 80, 40))
+            image.save(path)
+            result = probe_image(path, max_side=200, min_region_pixels=8)
+            intervals = build_td_intervals(result, "SRC-123abc", 17)
+
+        self.assertGreaterEqual(len(intervals), 2)
+        self.assertTrue(all(item["start_frame"] == 17 for item in intervals))
+        self.assertTrue(all(item["end_frame"] == 18 for item in intervals))
+        self.assertTrue(all(item["evidence_frames"] == [17] for item in intervals))
+        for item in intervals:
+            observation = item["observation"]
+            self.assertEqual(observation["source_id"], "SRC-123abc")
+            self.assertEqual(observation["packet_disposition"], "not_committed")
+            self.assertEqual(observation["confidence"], "unresolved")
+            region = observation["region"]
+            self.assertEqual(region["coordinate_space"], "pixels")
+            self.assertGreater(region["width"], 0)
+            self.assertGreater(region["height"], 0)
+            self.assertLessEqual(region["x"] + region["width"], 800)
+            self.assertLessEqual(region["y"] + region["height"], 400)
+            self.assertEqual(observation["visual_description"], region["description"])
+
+    def test_td_observation_ids_are_stable_for_same_source_region_and_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stable.png"
+            self._make_unfamiliar_scene(path)
+            result = probe_image(path, min_region_pixels=20)
+            first = build_td_intervals(result, "SRC-123abc", 4)
+            second = build_td_intervals(result, "SRC-123abc", 4)
+        self.assertEqual(
+            [item["observation_id"] for item in first],
+            [item["observation_id"] for item in second],
+        )
+        self.assertEqual(
+            len({item["observation_id"] for item in first}),
+            len(first),
+        )
+
+    def test_td_observation_export_rejects_missing_or_invalid_source_coordinates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.png"
+            self._make_unfamiliar_scene(path)
+            result = probe_image(path, min_region_pixels=20)
+        with self.assertRaises(ValueError):
+            build_td_intervals(result, "not-a-typed-id", 0)
+        with self.assertRaises(ValueError):
+            build_td_intervals(result, "SRC-123abc", -1)
+        with self.assertRaises(ValueError):
+            build_td_intervals(result, "SRC-123abc", True)
+
+    def test_cli_can_emit_td_intervals_for_a_video_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "frame.png"
+            self._make_unfamiliar_scene(path)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                exit_code = main([
+                    str(path), "--min-region-pixels", "20",
+                    "--td-source-id", "SRC-123abc", "--frame-index", "9",
+                ])
+        result = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(result["td_timeline_intervals"])
+        self.assertTrue(all(
+            item["evidence_frames"] == [9]
+            for item in result["td_timeline_intervals"]
+        ))
+
 
 
 if __name__ == "__main__":
