@@ -268,6 +268,90 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(report["correspondence_integrity"], "FAIL")
             self.assertTrue(any("transitive confirmed same_instance" in e for e in report["errors"]))
 
+    def _add_cross_packet_fixture(self, root):
+        tir={
+            "source_packets":[
+                {"packet_id":"PKT-source-a","media_id":"media:a","entity_ids":["PKT-source-a-OBJ-a"]},
+                {"packet_id":"PKT-source-b","media_id":"media:b","entity_ids":["PKT-source-b-OBJ-b"]}
+            ],
+            "cross_packet_correspondence":[{
+                "correspondence_id":"CORR-cross",
+                "source_entity_refs":[
+                    {"packet_id":"PKT-source-a","canonical_id":"PKT-source-a-OBJ-a"},
+                    {"packet_id":"PKT-source-b","canonical_id":"PKT-source-b-OBJ-b"}
+                ],
+                "investigation_status":"concluded",
+                "hypotheses":[{
+                    "hypothesis_id":"HYP-cross",
+                    "source_entity_refs":[
+                        {"packet_id":"PKT-source-a","canonical_id":"PKT-source-a-OBJ-a"},
+                        {"packet_id":"PKT-source-b","canonical_id":"PKT-source-b-OBJ-b"}
+                    ],
+                    "relation":"same_instance","status":"confirmed",
+                    "component_evidence":[{"description":"distinctive stable marking","quality":"high"}],
+                    "searched_for":["continuity across views"],"observed":"matching structure"
+                }]
+            }]
+        }
+        (root/"TIR.json").write_text(json.dumps(tir),encoding="utf-8")
+        oi=json.loads((root/"OI.json").read_text())
+        oi["entities"][0]["source_entity_refs"]=[
+            {"packet_id":"PKT-source-a","canonical_id":"PKT-source-a-OBJ-a"},
+            {"packet_id":"PKT-source-b","canonical_id":"PKT-source-b-OBJ-b"}
+        ]
+        (root/"OI.json").write_text(json.dumps(oi),encoding="utf-8")
+        return tir
+
+    def test_cross_packet_same_instance_lineage_is_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root); self._add_cross_packet_fixture(root)
+            report=check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"],"CHECKED")
+            self.assertEqual(report["result"],"PASS",report["errors"])
+
+    def test_cross_packet_rejects_undeclared_source_entity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_cross_packet_fixture(root)
+            tir["cross_packet_correspondence"][0]["hypotheses"][0]["source_entity_refs"][1]["canonical_id"]="PKT-source-b-OBJ-missing"
+            (root/"TIR.json").write_text(json.dumps(tir),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"],"FAIL")
+            self.assertTrue(any("undeclared source entity" in e for e in report["errors"]))
+
+    def test_cross_packet_distinct_instances_cannot_share_merged_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_cross_packet_fixture(root)
+            h=tir["cross_packet_correspondence"][0]["hypotheses"][0]
+            h["relation"]="distinct_instances"
+            (root/"TIR.json").write_text(json.dumps(tir),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"],"FAIL")
+            self.assertTrue(any("same merged OI identity" in e for e in report["errors"]))
+
+    def test_cross_packet_oi_merge_requires_confirmed_correspondence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_cross_packet_fixture(root)
+            tir["cross_packet_correspondence"][0]["hypotheses"][0]["status"]="unresolved"
+            (root/"TIR.json").write_text(json.dumps(tir),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"],"FAIL")
+            self.assertTrue(any("without a confirmed same_instance" in e for e in report["errors"]))
+
+    def test_cross_packet_source_entity_cannot_map_to_two_merged_entities(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            self._add_cross_packet_fixture(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"].append({"canonical_id":"PKT-test-OBJ-a2","properties":{},"uncertainty":[],
+                "source_entity_refs":[{"packet_id":"PKT-source-a","canonical_id":"PKT-source-a-OBJ-a"}]})
+            (root/"OI.json").write_text(json.dumps(oi),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["cross_packet_identity_integrity"],"FAIL")
+            self.assertTrue(any("maps to multiple merged OI identities" in e for e in report["errors"]))
+
     def test_legacy_correspondence_notes_remain_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
