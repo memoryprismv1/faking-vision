@@ -6,6 +6,8 @@ Working branch: `work/fv-docs-skill-cleanup-20261111`
 Scope: documentation, skill, command reference, and related support files.
 Status: historical baseline audit. Current version-label interpretation is maintained in [FV_VERSIONING_STATUS.md](FV_VERSIONING_STATUS.md); current examples are indexed at [../examples/README.md](../examples/README.md).
 
+> **Layout note (added later):** this audit records the repository as it was on 2026-11-11, when packet tooling and docs lived under `PACKETS/`. That folder no longer exists. `PACKETS/tools/*` is now [`TOOLS/`](../TOOLS/), `PACKETS/META_EXAMPLES_CATALOG.md` is now [`docs/META_FV_EXAMPLES_CATALOG.md`](META_FV_EXAMPLES_CATALOG.md), and packet-format guidance is in [`docs/FV_PACKET_GUIDE.md`](FV_PACKET_GUIDE.md). Paths below are left as originally recorded.
+
 ## Source hierarchy confirmed
 
 1. `SPECIFICATION/FV_Working_Process_Specification.md` — authoritative process specification.

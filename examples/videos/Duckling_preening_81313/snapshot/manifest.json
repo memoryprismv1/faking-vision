@@ -1,0 +1,210 @@
+{
+  "packet_id": "PKT-98cbdc751d",
+  "source_sha256": "67b099338d982f943ffed599505aa8b254023c2153a5324b36ecb8f97ff19bb2",
+  "snapshots": [
+    {
+      "snapshot_id": "SNAP-87a3afbd3c",
+      "path": "snapshot/objs/SNAP-87a3afbd3c_f0000.jpg",
+      "source_frame_index": 0,
+      "source_time_s": 0.0,
+      "purpose": "OBJ_A initial profile: head up facing right; downy plumage, eye stripe, bill, near leg and foot",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "b20c3e786c87d6ab32ed37ec6f7659886de0bb7c013503fd01a5750de1ca1580",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-6ab98f115b",
+      "path": "snapshot/objs/SNAP-6ab98f115b_f0599.jpg",
+      "source_frame_index": 599,
+      "source_time_s": 9.993,
+      "purpose": "OBJ_A head toward camera: bill shape and colour, crown/eye stripe, both legs and feet",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "90e08b609ca0f239e09cb8be13dcd1f83d51250024bcd464a07344eccad8b23c",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-dba14c3399",
+      "path": "snapshot/objs/SNAP-dba14c3399_f1469.jpg",
+      "source_frame_index": 1469,
+      "source_time_s": 24.508,
+      "purpose": "OBJ_A walking toward camera: raised foot showing webbing between toes",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "d5c4c8897470c97ec4776ec67a660fe8881a0af798d08d65a501df0effcfdfa4",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-1eb3f4f927",
+      "path": "snapshot/objs/SNAP-1eb3f4f927_f1214.jpg",
+      "source_frame_index": 1214,
+      "source_time_s": 20.254,
+      "purpose": "OBJ_B head at left edge: pale face with dark eye stripe, grey bill pointing down-right",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "sha256": "dcfcba6e510e5e0880c01c04d8742e248761f530a56e635968cac0f1d4a00327",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-a1817638cb",
+      "path": "snapshot/objs/SNAP-a1817638cb_f1229.jpg",
+      "source_frame_index": 1229,
+      "source_time_s": 20.504,
+      "purpose": "OBJ_B head connected to body at upper-left (identity link head<->body)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "sha256": "e7d0b44be33bd81ceb4463faf036e0250b899af2a8ecd580accd852dce5f7fab",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-9021a903cd",
+      "path": "snapshot/objs/SNAP-9021a903cd_f1319.jpg",
+      "source_frame_index": 1319,
+      "source_time_s": 22.005,
+      "purpose": "OBJ_B body, legs and webbed feet behind OBJ_A; head above top edge",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "sha256": "48302a39f96cadfc965f63127a3e09bbfec495f68c9606ab56340c864c69393f",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-538817726b",
+      "path": "snapshot/verification/SNAP-538817726b_f0180.jpg",
+      "source_frame_index": 180,
+      "source_time_s": 3.003,
+      "purpose": "OBJ_A head lowered forward/down (posture P2)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "0fa458c694c29970cf953eec63dccd54104e70a3b1163cc8e146a459ec0412c5",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-b0c298a24f",
+      "path": "snapshot/verification/SNAP-b0c298a24f_f0480.jpg",
+      "source_frame_index": 480,
+      "source_time_s": 8.008,
+      "purpose": "OBJ_A head turned back over back (posture P6)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "15d6b5e0b7d07aa7dd63d55786b676bc62dbece32462dcecc567444f51783f35",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-514afc9a77",
+      "path": "snapshot/verification/SNAP-514afc9a77_f0959.jpg",
+      "source_frame_index": 959,
+      "source_time_s": 15.999,
+      "purpose": "OBJ_A sustained head-back bout (posture P9)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "457b8e88c4ed4fcaa0ca058d952d6a0f797cf3a1065428940b628029573f8493",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-53e27a316f",
+      "path": "snapshot/verification/SNAP-53e27a316f_f1196.jpg",
+      "source_frame_index": 1196,
+      "source_time_s": 19.953,
+      "purpose": "OBJ_B entry: grey bill-like wedge at left edge",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "sha256": "187d48e3eb99e865ddec943a6160c4e50f4f2206326f025d091bd52478a27526",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-d74f52e107",
+      "path": "snapshot/verification/SNAP-d74f52e107_f1349.jpg",
+      "source_frame_index": 1349,
+      "source_time_s": 22.506,
+      "purpose": "OBJ_B exit: last dark fragment at right edge",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "sha256": "692f931e3b129f798953f7518923788b9612b1c0243ade5b1313292e328740f6",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-8b45243250",
+      "path": "snapshot/verification/SNAP-8b45243250_f1409.jpg",
+      "source_frame_index": 1409,
+      "source_time_s": 23.507,
+      "purpose": "OBJ_A standing, head up, immediately before walking",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "ff4e76a82787af6abbcbfcd5a7d40535d4563818a2ab9e6d254beafc2dd30a82",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-6f2fb10b09",
+      "path": "snapshot/verification/SNAP-6f2fb10b09_f1424.jpg",
+      "source_frame_index": 1424,
+      "source_time_s": 23.757,
+      "purpose": "OBJ_A first observed step (far foot lifted forward)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "45e4e0e710f97d0c309aeb3a86be8efef7260cae162512e029a5bed5b1d5c2d8",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-162b6c94c2",
+      "path": "snapshot/verification/SNAP-162b6c94c2_f1454.jpg",
+      "source_frame_index": 1454,
+      "source_time_s": 24.258,
+      "purpose": "Background region previously occluded by OBJ_A revealed (pale rounded form behind OBJ_A's former position)",
+      "related_ids": [
+        "SCN-8ca283a9af"
+      ],
+      "sha256": "df1dff3e610066b1094029a1ab215632fa00ee25d7812de9601d69260aa0082a",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-db1066b1dc",
+      "path": "snapshot/verification/SNAP-db1066b1dc_f1534.jpg",
+      "source_frame_index": 1534,
+      "source_time_s": 25.592,
+      "purpose": "OBJ_A last large fragment at bottom-right edge",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "deb664c36915eb266126eac0611547df07e5089742007410cbf4c22a7b1e2776",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-fba86ec48b",
+      "path": "snapshot/verification/SNAP-fba86ec48b_f1558.jpg",
+      "source_frame_index": 1558,
+      "source_time_s": 25.993,
+      "purpose": "Empty scene after OBJ_A exit",
+      "related_ids": [
+        "SCN-8ca283a9af"
+      ],
+      "sha256": "394100cd687eacb5dfecb6966f33717c3d0a50a760ba8d288a90660f11e6a1ca",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-41572ea786",
+      "path": "snapshot/verification/SNAP-41572ea786_f0719.jpg",
+      "source_frame_index": 719,
+      "source_time_s": 11.995,
+      "purpose": "OBJ_A head up facing right, bill raised (posture P8)",
+      "related_ids": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "sha256": "470e51cf6a39d2251aba23bb98ef9894c45237574bb42ed06d57161471f54910",
+      "kind": "preserved source frame (decoded from VP9, re-encoded JPEG q2, full 1920x1080, no overlay)"
+    }
+  ]
+}

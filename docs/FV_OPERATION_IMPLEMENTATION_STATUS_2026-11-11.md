@@ -37,9 +37,9 @@ The `fv` textarea commands are agent-level operation requests, not standalone sh
 ### FV Edit Visual Workbench
 
 Files:
-- `PACKETS/tools/FV_Edit_Visual_Workbench.html`
-- `PACKETS/tools/README_FV_Edit_Visual_Workbench.md`
-- `PACKETS/tools/fv-editor-smoke-test.mjs`
+- `TOOLS/FV_Edit_Visual_Workbench.html`
+- `TOOLS/README_FV_Edit_Visual_Workbench.md`
+- `TOOLS/fv-editor-smoke-test.mjs`
 
 The workbench is a client-only schematic editor. It provides seven fixtures, environment/object editing, edit logs, JSON bundle import/export, editor-level checks, and a camera/VPO metadata affordance. Its local selector covers v0.25 legacy and v0.26 proposed labels, not complete normative specification versions; it does not implement v0.27 migration. Its scene view uses CSS shapes and markers; it is not a source-image renderer. The documented Node smoke test checks syntax, fixtures, IDs/references, bundle round-tripping, stress derivation, negative controls, and UI affordances. It is not the authoritative FV validator or browser end-to-end test.
 
@@ -54,8 +54,8 @@ It does not parse every agent-level viewpoint command listed in `SKILL.md` and `
 ### FV Media Object Editor MVP
 
 Files:
-- `PACKETS/tools/FV_Media_Object_Editor_MVP.html`
-- `PACKETS/tools/README_FV_Media_Object_Editor_MVP.md`
+- `TOOLS/FV_Media_Object_Editor_MVP.html`
+- `TOOLS/README_FV_Media_Object_Editor_MVP.md`
 
 The MVP loads user-supplied video or still images, supports manual polygon mask keyframes, interpolates compatible polygons, applies a pixel tint, exports WebM, edits selected packet properties, and edits/exports VPO records. Its import has a local v0.26 fallback when version metadata is absent; this is not an FV version assertion or migration. It does not implement v0.27 migration. Its still-image perspective output is a planar affine approximation; it does not reconstruct hidden surfaces, depth, parallax, or occlusion. It is not an authoritative FV packet writer or semantic validator. VPO creation is an explicit UI action.
 
@@ -120,4 +120,4 @@ the current command syntax exposes.
 3. Do not describe the batch processor as `fv audit`; it only validates/aggregates existing audit reports.
 4. Do not claim the browser command console supports every viewpoint command form.
 5. Treat question-directed analysis of supplied media as part of `fv investigate`; TD temporal queryability remains a packet capability and acceptance requirement, not a separate user-facing command.
-6. Example packet review and cleanup is tracked separately from the operation implementation matrix; the subsequent example audit and current evidence status are recorded in `../examples/README.md` and `PACKETS/META_EXAMPLES_CATALOG.md`.
+6. Example packet review and cleanup is tracked separately from the operation implementation matrix; the subsequent example audit and current evidence status are recorded in `../examples/README.md` and `META_FV_EXAMPLES_CATALOG.md`.

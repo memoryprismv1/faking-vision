@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_TD_Schema.json",
+  "title": "FV Temporal Data (TD.json)",
+  "description": "Draft. Authoritative temporal diff log; required for video (spec 8.3, 9.4, 10.4). Owns video observation records.",
+  "type": "object",
+  "required": [
+    "timeline"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/interval"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "description": "Packet-level change events; changes may also sit inside intervals."
+    },
+    "persistence": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    },
+    "change": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "entity_id"
+          ]
+        }
+      ],
+      "additionalProperties": true,
+      "description": "A source-grounded temporal change attached to a persistent identity (id, or legacy entity_id). Structured before/after values and observation references are additive; legacy free-form change descriptions remain accepted.",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "entity_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "change": {
+          "type": "string"
+        },
+        "change_type": {
+          "type": "string"
+        },
+        "at_s": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "at_frame": {
+          "type": "integer"
+        },
+        "property_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional entity-relative JSON Pointer identifying the property that changed."
+        },
+        "before": {
+          "description": "Prior source-grounded value; may be any JSON value."
+        },
+        "after": {
+          "description": "New source-grounded value; may be any JSON value."
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "TD observation IDs supporting the recorded transition."
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "required": [
+        "visible"
+      ],
+      "additionalProperties": true,
+      "anyOf": [
+        {
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "required": [
+            "start_s",
+            "end_s"
+          ]
+        },
+        {
+          "required": [
+            "start_frame",
+            "end_frame"
+          ]
+        }
+      ],
+      "description": "Spec 8.3: start/end times or frame ranges. At least one form is required.",
+      "properties": {
+        "observation_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "scene_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "viewpoint_id": {
+          "type": "string"
+        },
+        "start": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?(\\.\\d+)?$"
+            }
+          ],
+          "description": "Seconds, or a timecode such as 00:12.4 or 01:02:03.5."
+        },
+        "end": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?(\\.\\d+)?$"
+            }
+          ],
+          "description": "Seconds, or a timecode such as 00:12.4 or 01:02:03.5."
+        },
+        "start_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "boundary_precision": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "off_screen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "occluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "state": {
+          "type": "object"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "evidence_frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "observation": {
+          "$ref": "#/$defs/observation"
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "region",
+        "visual_description"
+      ],
+      "additionalProperties": true,
+      "description": "Optional structured observation payload for a TD interval. The interval supplies observation_id and temporal bounds.",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "visual_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "interpretation": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unresolved"
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "packet_disposition": {
+          "type": "string",
+          "enum": [
+            "unresolved",
+            "committed",
+            "not_committed",
+            "rejected",
+            "deferred"
+          ]
+        },
+        "snapshot_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SNAP-"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "description"
+      ],
+      "additionalProperties": true,
+      "description": "Human-readable region plus an optional axis-aligned bounding box in source pixels or normalized 0–1 coordinates.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_space": {
+          "type": "string",
+          "enum": [
+            "pixels",
+            "normalized"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "x"
+                ]
+              },
+              {
+                "required": [
+                  "y"
+                ]
+              },
+              {
+                "required": [
+                  "width"
+                ]
+              },
+              {
+                "required": [
+                  "height"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "coordinate_space",
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

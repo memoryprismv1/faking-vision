@@ -1,0 +1,414 @@
+{
+  "tir_id": "TIR-c0826fc2e5",
+  "packet_id": "PKT-98cbdc751d",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "status": "Investigation record. Richer than TD; only evidence-supported statements were committed to TD/OI/MSRM.",
+  "prerequisites_read": [
+    "docs/making-vision-v2.md (repository copy of Making Vision V2; canonical URL not reachable from this environment) - read in full",
+    "docs/FV_RESEARCH_FOUNDATIONS.md - read in full",
+    "SKILL.md fv analyse section; Working Process Specification sections 4.2, 5-10, 12, 17.18, 21, 23, 32, 33.1; packet provenance and viewpoint schemas"
+  ],
+  "source_intake": {
+    "file": "user-supplied attachment b9a96404-Duckling_preening_81313.webm (copied, read-only original untouched)",
+    "sha256": "67b099338d982f943ffed599505aa8b254023c2153a5324b36ecb8f97ff19bb2",
+    "duration_s": 26.12,
+    "frames": 1565,
+    "fps": "19001/317",
+    "size_bytes": 22794326,
+    "audio": "present (Opus, mean -33.8 dB, max -5.4 dB); not intentionally included, not transcribed; no transcript cues used",
+    "quality_limitations": [
+      "shallow depth of field: background and OBJ_B out of focus",
+      "motion blur on fast head movements",
+      "OBJ_B never fully in frame"
+    ]
+  },
+  "sampling_log": [
+    {
+      "pass": "engineering pre-pass (not the FV temporal model)",
+      "method": "4 Hz frame differencing, global and 3x3 regional means",
+      "result": "Moderate centre activity 0-20 s (head movements); perturbation cluster at top-left -> top-right 20.25-22.75 s; cluster centre -> bottom-right 23.75-25.75 s; near-zero after 25.8 s.",
+      "inspection_resolution": "computed on 480x270 greyscale; no visual inspection"
+    },
+    {
+      "pass": "scene-change detection",
+      "method": "ffmpeg scene score > 0.15",
+      "result": "No cuts.",
+      "inspection_resolution": "computed; no visual inspection"
+    },
+    {
+      "pass": "coarse global pass",
+      "positions_s": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "note": "4 s stride used as a starting probe even though the clip is under one minute.",
+      "inspection_resolution": "inspected at 960 px wide"
+    },
+    {
+      "pass": "random reconnaissance",
+      "candidate_positions_s": [
+        2,
+        6,
+        10,
+        14,
+        18,
+        22
+      ],
+      "seed": 20261126,
+      "selected_s": [
+        2,
+        10,
+        14,
+        22
+      ],
+      "finding": "22 s revealed a second animal in the upper right (not present at 20 s in the coarse pass at the same scale) -> triggered dense sampling.",
+      "inspection_resolution": "inspected at 960 px wide"
+    },
+    {
+      "pass": "opening check",
+      "positions_s": [
+        0.25,
+        0.5
+      ],
+      "finding": "Pre-pass spike at 0.25 s is not a scene change; framing unchanged.",
+      "inspection_resolution": "inspected at 960 px wide"
+    },
+    {
+      "pass": "dense local pass 1",
+      "interval_s": [
+        20.25,
+        23.25
+      ],
+      "step_s": 0.25,
+      "finding": "OBJ_B traverse left -> right behind OBJ_A.",
+      "inspection_resolution": "inspected at 640 px wide"
+    },
+    {
+      "pass": "top-strip crops",
+      "positions_s": [
+        20.15,
+        20.25,
+        20.4,
+        21.0,
+        21.25,
+        21.75,
+        22.0,
+        22.25
+      ],
+      "finding": "OBJ_B head (pale face, eye stripe, grey bill) at left edge; streaked body, legs, webbed feet; tail at exit.",
+      "inspection_resolution": "full-resolution crops (1920x620 region) inspected at 960 px wide"
+    },
+    {
+      "pass": "identity link crops",
+      "positions_s": [
+        20.5,
+        20.6,
+        20.75,
+        20.9
+      ],
+      "finding": "Head attached to body; bill rises out through top edge as body enters.",
+      "inspection_resolution": "full-resolution crops (900x700 region) inspected at 600 px wide"
+    },
+    {
+      "pass": "entry/exit edge crops",
+      "positions_s": [
+        19.8,
+        19.95,
+        20.05,
+        20.1,
+        22.3,
+        22.4,
+        22.5,
+        22.6
+      ],
+      "finding": "Entry from about 19.8 s; exit complete by 22.6 s.",
+      "inspection_resolution": "full-resolution crops (500x420 region) inspected at 400 px wide"
+    },
+    {
+      "pass": "dense local pass 2",
+      "interval_s": [
+        23.5,
+        26.1
+      ],
+      "step_s": 0.25,
+      "finding": "OBJ_A walks out; scene empty by 26.0 s.",
+      "inspection_resolution": "inspected at 640 px wide"
+    },
+    {
+      "pass": "bottom-strip crops",
+      "positions_s": [
+        25.6,
+        25.75,
+        25.9,
+        26.0
+      ],
+      "finding": "Last OBJ_A fragment at bottom-right through about 25.9 s.",
+      "inspection_resolution": "full-resolution crops (1920x360 region) inspected at 960 px wide"
+    },
+    {
+      "pass": "exact quarter-second posture pass",
+      "interval_s": [
+        0,
+        23.5
+      ],
+      "step_s": 0.25,
+      "note": "Re-done with exact frame indices after noticing that an earlier 2-fps contact sheet's labels could be offset from source frames. Posture boundaries in TD come from this pass, not the 2-fps sheet.",
+      "inspection_resolution": "inspected at 240 px wide (contact-sheet tiles); head-posture classes only. Fine detail (bill state, markings) was taken from the higher-resolution passes, not from these tiles."
+    },
+    {
+      "pass": "camera stability",
+      "method": "phase correlation of upper-right background patch every 60 frames",
+      "finding": "Sub-pixel drift; outliers only when animals enter the patch (22 s, 24 s).",
+      "inspection_resolution": "computed on full-resolution background patch"
+    },
+    {
+      "pass": "final claim check",
+      "positions_s": [
+        21.5,
+        24.5
+      ],
+      "finding": "Confirmed OBJ_A in front of OBJ_B at 21.5 s and webbing on raised foot at 24.5 s.",
+      "inspection_resolution": "full-resolution crops inspected at 480 px wide"
+    }
+  ],
+  "perturbation_and_allocation": {
+    "static_change_propensity": {
+      "PKT-98cbdc751d-OBJ-b7ae76acbc": "medium-high (living animal, in focus)",
+      "PKT-98cbdc751d-OBJ-e5e9b36e80": "n/a before entry",
+      "background": "low (rock, debris)",
+      "basis": "provisional attention prior, not a source fact"
+    },
+    "current_change_propensity_notes": [
+      "CCP for the top-left region rose at 19.8-20.25 s when an unexpected form entered; this region had a low local baseline (TL corner mean diff about 1 before 20 s).",
+      "CCP for OBJ_A rose at 23.5-23.75 s when foot movement began after about 23 s of standing in place."
+    ],
+    "incongruity": [
+      {
+        "at_s": 24.0,
+        "observation": "Coarse 1-fps overview sheet suggested 'a second duckling in the foreground' at about 24 s.",
+        "investigation": "Dense pass 23.5-26.1 s showed continuous displacement of the same animal with the same dorsal patches.",
+        "outcome": "rejected: it is OBJ_A walking toward the camera (CAND4)."
+      }
+    ],
+    "evidence_yield": [
+      {
+        "object": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+        "current": "tail at right edge",
+        "frameid": 1337,
+        "previous": [
+          {
+            "frameid": 1196,
+            "evidence": "bill wedge at left edge"
+          },
+          {
+            "frameid": 1229,
+            "evidence": "head attached to body"
+          },
+          {
+            "frameid": 1304,
+            "evidence": "webbed foot behind OBJ_A"
+          }
+        ]
+      },
+      {
+        "object": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+        "current": "absent",
+        "frameid": 1558,
+        "previous": [
+          {
+            "frameid": 1409,
+            "evidence": "standing"
+          },
+          {
+            "frameid": 1424,
+            "evidence": "first step"
+          },
+          {
+            "frameid": 1534,
+            "evidence": "fragment at bottom-right"
+          }
+        ]
+      }
+    ],
+    "change_generator_obj_ids": [],
+    "change_generator_note": "No propagation chain established. OBJ_A's head swung up at 22.0-22.25 s and it began walking at 23.5-23.75 s, shortly after OBJ_B passed (19.8-22.6 s). This is temporal co-occurrence only; OBJ_A's head was turned back (eyes not directed at OBJ_B) for most of the passage, and no causal link is established. Retained as an open hypothesis, not committed."
+  },
+  "candidates": [
+    {
+      "candidate_id": "CAND-60dd2c1b56",
+      "first_seen_s": 0.0,
+      "visual_evidence": "large in-focus downy form, centre, standing on rock",
+      "disposition": "committed as OI PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "status": "confirmed"
+    },
+    {
+      "candidate_id": "CAND-0118369b64",
+      "first_seen_s": 19.8,
+      "visual_evidence": "grey bill wedge then pale head with dark eye stripe at left edge",
+      "semantic_hypothesis": [
+        "head of a passing duck",
+        "separate bird from the later body"
+      ],
+      "disposition": "merged into OI PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "status": "probable",
+      "evidence": "head-body connection at 20.5-20.75 s (snapshot SNAP-a1817638cb)"
+    },
+    {
+      "candidate_id": "CAND-0eeb542d70",
+      "first_seen_s": 20.6,
+      "visual_evidence": "brown streaked body with orange-brown legs and webbed feet moving right behind OBJ_A",
+      "disposition": "committed as OI PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "status": "confirmed as an entity"
+    },
+    {
+      "candidate_id": "CAND-53e7481f6e",
+      "first_seen_s": 24.0,
+      "visual_evidence": "foreground duckling in 1-fps overview",
+      "semantic_hypothesis": [
+        "third animal",
+        "OBJ_A walking"
+      ],
+      "disposition": "rejected as separate entity; is OBJ_A",
+      "status": "rejected"
+    },
+    {
+      "candidate_id": "CAND-67acf38f46",
+      "visual_evidence": "dark green-black region upper-left with pale specular points",
+      "semantic_hypothesis": [
+        "water",
+        "wet rock/algae"
+      ],
+      "disposition": "background (MSRM REG-879be89c8c)",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-5bdf18ef0c",
+      "visual_evidence": "twigs, dark leaf-like matter, pale white fragment, small yellow-orange fragment, pale yellow-green stick along rock edge behind OBJ_A",
+      "disposition": "background debris; not separately important",
+      "status": "background"
+    },
+    {
+      "candidate_id": "CAND-6f88806fc4",
+      "visual_evidence": "small pale fragments on rock, upper right",
+      "semantic_hypothesis": [
+        "debris",
+        "lichen",
+        "feathers"
+      ],
+      "disposition": "background",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-b1c2d7cc80",
+      "visual_evidence": "tiny bright specks near OBJ_A's head and back in some frames",
+      "semantic_hypothesis": [
+        "airborne particles or down",
+        "compression/sensor artefact"
+      ],
+      "disposition": "appearance phenomenon; not committed",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-ec2a527b59",
+      "visual_evidence": "brown out-of-focus strip along top edge",
+      "disposition": "background (MSRM REG-bbc66bc3ec)",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-77ca86139b",
+      "first_seen_s": 24.25,
+      "visual_evidence": "pale rounded form exposed behind OBJ_A's former position",
+      "disposition": "background revealed by occlusion change (MSRM REG-3236130202)",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-458cbeabe5",
+      "first_seen_s": 22.5,
+      "visual_evidence": "small dark blurred fragment at right edge",
+      "disposition": "last visible part of OBJ_B",
+      "status": "probable"
+    },
+    {
+      "candidate_id": "CAND-56bf76f540",
+      "visual_evidence": "OBJ_A bill edges appear separated at about 1.5-2.0 s and 14.5 s",
+      "semantic_hypothesis": [
+        "bill open",
+        "viewing angle / motion blur"
+      ],
+      "disposition": "component state not committed",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-bfc282ae57",
+      "first_seen_s": 14.0,
+      "visual_evidence": "blurred raised far foot behind near leg",
+      "disposition": "observation only; not material to TD",
+      "status": "observed"
+    }
+  ],
+  "correspondence_investigations": [
+    {
+      "question": "Is OBJ_B the same animal as OBJ_A?",
+      "components": [
+        "simultaneous visibility"
+      ],
+      "status": "rejected (distinct)",
+      "evidence": "Both visible together at 21.0-22.0 s with OBJ_A fully in frame."
+    },
+    {
+      "question": "Are the left-edge head (CAND2) and the streaked body (CAND3) one animal?",
+      "components": [
+        {
+          "component": "head-body attachment at 20.5-20.75 s",
+          "quality": "high"
+        },
+        {
+          "component": "continuous rightward path",
+          "quality": "weak (shared by any bird walking that way)"
+        }
+      ],
+      "searched_for": "a gap between head and body, or two heads",
+      "observed": "attached; one head only",
+      "status": "strengthened -> probable",
+      "residual": "Head never visible at the same time as legs; a second bird following closely cannot be fully excluded."
+    },
+    {
+      "question": "Is the foreground animal at 24-25.9 s OBJ_A?",
+      "components": [
+        {
+          "component": "pale dorsal patches",
+          "quality": "high"
+        },
+        {
+          "component": "head markings",
+          "quality": "high"
+        },
+        {
+          "component": "continuous quarter-second displacement",
+          "quality": "high"
+        }
+      ],
+      "status": "confirmed"
+    }
+  ],
+  "making_vision_mapping_note": "Analysis followed the MV-derived FV rules: broad economical pass first, promotion of the top-left perturbation for additional processing without treating promotion as identification, candidates kept separate from committed objects, learning/persistence claims not made, and species name kept as metadata. MV constructs are design guidance, not established biological mechanisms.",
+  "revision_log": [
+    {
+      "at": "2026-11-26T09:56:29+00:00",
+      "reason": "fv validate run 1 findings (all minor)",
+      "changes": [
+        "TD: split interval at OBJ_B entry (new interval OBS-83ed198940); OBJ_B now listed off_screen in pre-entry intervals",
+        "OI: OBJ_B category_status split into category_status (probable) and age_class_status (unresolved)",
+        "OI: duplication_flag added to both identities",
+        "TIR: incongruity at_s corrected from 22.0 to 24.0",
+        "TIR: inspection resolution recorded for every sampling pass"
+      ],
+      "evidence_change": "None. No new source observations were added; only record structure and an internal timestamp were corrected."
+    }
+  ]
+}

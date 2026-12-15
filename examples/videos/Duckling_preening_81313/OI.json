@@ -1,0 +1,190 @@
+{
+  "packet_id": "PKT-98cbdc751d",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "inventory_lock": true,
+  "inventory_note": "Closed inventory: two animate entities. Rock surface, debris and the dark upper-left region are background (see MSRM), not objects.",
+  "entities": [
+    {
+      "canonical_id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "label": "Main duckling (subject)",
+      "category": "duckling (downy young duck, family Anatidae)",
+      "category_status": "probable",
+      "category_basis": {
+        "evidence_level": "knowledge-supported inference from a direct component bundle",
+        "components_observed": [
+          "broad flattened bill",
+          "webbed feet (webbing visible on raised foot at 24.5 s)",
+          "downy plumage over whole body",
+          "pale face with dark eye stripe and dark crown",
+          "pale patches on dark dorsal down"
+        ],
+        "alternatives_considered": [
+          {
+            "candidate": "gosling or other waterfowl chick",
+            "status": "weakened",
+            "reason": "Bill and webbed feet fit, but the dark eye stripe, dark crown and pale dorsal patches fit a dabbling-duck duckling pattern better."
+          },
+          {
+            "candidate": "non-waterfowl chick",
+            "status": "rejected",
+            "reason": "Webbed feet and broad flat bill directly observed."
+          }
+        ]
+      },
+      "species": {
+        "value": "Mallard (Anas platyrhynchos)",
+        "status": "metadata-supplied; visually consistent; not visually confirmed",
+        "basis": "Commons description says 'Mallard duckling'. The visible face and dorsal pattern is consistent with a mallard duckling but this footage does not visually exclude similar dabbling-duck ducklings."
+      },
+      "properties": {
+        "plumage": "Down throughout. Dorsal side dark brown-grey; underparts pale cream to buff; face pale yellow-cream.",
+        "head_markings": "Dark crown, dark stripe through the eye, pale stripe above the eye, small dark ear spot below and behind the eye.",
+        "dorsal_markings": "Two pale patches on the dark back: a larger elongated one on the upper back/shoulder and a smaller one lower on the side. Visible in every frame where the near side is shown.",
+        "bill": "Broad and flat. Apparent colour varies between grey-blue and brownish-pink with angle, lighting and motion blur; treat colour as uncertain.",
+        "eye": "Dark.",
+        "legs_and_feet": "Brownish-orange to pinkish-brown; three forward toes joined by webbing.",
+        "facing_at_start": "Right-facing profile.",
+        "image_relative_size": "Fills roughly 30-55% of frame width while standing (more when approaching the camera at 24-25 s).",
+        "physical_size": "Unknown. No calibrated anchor; image size changes with distance to camera."
+      },
+      "components": [
+        {
+          "component_id": "COMP-24556bb581",
+          "name": "head and neck",
+          "tracking": "behaviour-triggered: posture changes define TD intervals P1-P11"
+        },
+        {
+          "component_id": "COMP-0f9cc61e92",
+          "name": "bill",
+          "tracking": "position tracked as part of head posture; open/closed state not committed (see TIR)"
+        },
+        {
+          "component_id": "COMP-344b5abd1d",
+          "name": "legs and webbed feet",
+          "tracking": "behaviour-triggered from 23.75 s when walking begins; earlier the far leg is often occluded by the near leg"
+        },
+        {
+          "component_id": "COMP-c226177bc5",
+          "name": "down plumage (dorsal, flank, tail)",
+          "tracking": "inventory only; target region of bill contact during head-back postures"
+        },
+        {
+          "component_id": "COMP-88cd15ace7",
+          "name": "pale dorsal patches",
+          "tracking": "used as identity-continuity evidence across the clip (stable, distinctive within this clip)"
+        }
+      ],
+      "behaviour": {
+        "observed_kinematics": "Stands in place on the rock surface 0.00-23.5 s while repeatedly moving the head: lowered forward toward the breast, turned back over the body with the bill in the dorsal/flank down, raised facing right, or turned toward the camera with the bill down. Walks right and toward the camera from about 23.75 s and leaves the frame at the bottom-right by 26.0 s.",
+        "interpretation": {
+          "value": "preening (grooming its own down with the bill)",
+          "status": "probable",
+          "evidence_level": "knowledge-supported inference",
+          "basis": "Repeated bill contact with its own down at several body regions; the source page caption also says 'preening'. The caption is metadata, not visual evidence."
+        },
+        "walking": {
+          "value": "walks out of frame",
+          "status": "confirmed",
+          "evidence_level": "direct",
+          "basis": "Alternating foot lifts and changing position across frames 1424-1552."
+        }
+      },
+      "visibility": "Visible 0.00 s to about 25.9 s; fully in frame until about 24.6 s, then exits across the right/bottom-right edge.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Continuous presence with small frame-to-frame displacement at every inspected quarter-second; pale dorsal patches and head markings constant; no cut in the clip (scene-change detector found none)."
+      },
+      "uncertainty": [
+        "Species is from metadata, not visual confirmation.",
+        "Bill colour appearance varies; true colour not established.",
+        "Physical size and age in days are unknown.",
+        "Whether the bill was open at about 1.5-2.0 s and 14.5 s is unresolved (could be angle or motion blur)."
+      ]
+    },
+    {
+      "canonical_id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "label": "Passing duck (partially visible)",
+      "category": "duck (family Anatidae); age class unresolved",
+      "category_status": "probable",
+      "age_class_status": "unresolved",
+      "category_basis": {
+        "evidence_level": "knowledge-supported inference from partial direct evidence",
+        "components_observed": [
+          "grey broad bill and pale face with dark eye stripe (19.95-20.5 s)",
+          "brown body with streaked/mottled appearance",
+          "orange-brown legs with webbed feet (21.0-22.0 s)",
+          "dark pointed tail at exit (22.3-22.4 s)"
+        ],
+        "alternatives_considered": [
+          {
+            "candidate": "older/larger duckling",
+            "status": "unresolved",
+            "reason": "Pale face with eye stripe and soft-looking body texture favour a young bird."
+          },
+          {
+            "candidate": "adult or juvenile duck (e.g. adult female)",
+            "status": "unresolved",
+            "reason": "Streaked body appearance and apparent size comparable to or larger than OBJ_A while further from the camera favour a larger bird; but the streaking is partly motion blur and the size comparison is uncalibrated and blurred."
+          }
+        ],
+        "discriminating_evidence_needed": "A sharp view of the whole head and body at a known distance; none exists in this clip."
+      },
+      "properties": {
+        "visible_parts": "Head and bill only at 19.8-20.6 s (then above the top edge). Body, legs, feet and tail 20.6-22.5 s.",
+        "body_appearance": "Brown with darker and paler streaks or mottling; one paler patch on the back visible at about 22.0 s; out of focus and motion-blurred.",
+        "legs_and_feet": "Orange-brown legs; webbed foot visible at about 21.75 s and 22.0 s.",
+        "physical_size": "Unknown. Relational only: appears at least as large as OBJ_A in the image while its feet sit higher in the frame (further from the camera); blur and lack of calibration keep this unresolved."
+      },
+      "components": [
+        {
+          "component_id": "COMP-925ed293f7",
+          "name": "head and bill",
+          "tracking": "entry evidence only"
+        },
+        {
+          "component_id": "COMP-4c18503bd6",
+          "name": "body",
+          "tracking": "traverse path"
+        },
+        {
+          "component_id": "COMP-e7bde936d5",
+          "name": "legs and webbed feet",
+          "tracking": "gait evidence 21.0-22.0 s"
+        },
+        {
+          "component_id": "COMP-6432523e34",
+          "name": "tail",
+          "tracking": "exit evidence"
+        }
+      ],
+      "behaviour": {
+        "observed_kinematics": "Moves left to right across the upper part of the frame, behind OBJ_A, with alternating leg positions in stride.",
+        "interpretation": {
+          "value": "walking past",
+          "status": "probable",
+          "evidence_level": "direct + relational",
+          "basis": "Legs observed in different stride phases between 21.0 and 22.0 s while the body advances rightward."
+        }
+      },
+      "visibility": "Partially visible 19.8-22.5 s; never fully in frame.",
+      "identity_continuity": {
+        "duplication_flag": false,
+        "distinct_from_OBJ_A": {
+          "status": "confirmed",
+          "basis": "Visible at the same time as OBJ_A, which stays fully in view."
+        },
+        "single_individual": {
+          "status": "probable",
+          "basis": "At 20.5-20.75 s the head and bill rise out of the top edge while the attached body enters from the left; motion is one continuous rightward path. A second, separate bird cannot be fully excluded because the head is never seen together with the legs."
+        }
+      },
+      "relationship_to_OBJ_A": "Not established (same brood, parent or unrelated bird are all possible).",
+      "uncertainty": [
+        "Age class and species unresolved.",
+        "Single-individual status is probable, not confirmed.",
+        "Physical size unknown."
+      ]
+    }
+  ]
+}

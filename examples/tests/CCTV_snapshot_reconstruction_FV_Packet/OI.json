@@ -1,0 +1,158 @@
+{
+  "packet_id": "PKT-4d225b2b4c",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "inventory_lock": true,
+  "inventory_note": "Closed inventory of entities depicted in the camera stills. Large numbers of parked vehicles are recorded as groups, not individually. Text cards and overlays are part of the media's graphic layer (see TD.overlays), not scene objects. Overlay captions are claims made by the media, tested against the images in TIR.caption_checks.",
+  "entities": [
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-83dcf181fd",
+      "label": "Walking person",
+      "category": "person",
+      "category_status": "confirmed",
+      "properties": {
+        "clothing": "dark top, light (khaki-coloured) trousers",
+        "motion": "walks along an aisle from the back of the lot toward the camera, then is hidden behind a red SUV near the bottom of the frame"
+      },
+      "components": [],
+      "visibility": "Frames 8-15 (PKT-CCTV-001 overlay source t 15-28 s); partly occluded at 13-15.",
+      "identity_continuity": {
+        "status": "probable",
+        "duplication_flag": false,
+        "basis": "Same clothing and a consistent path across consecutive stills; stills are 1-4 s apart in overlay source time, so continuity is inferred, not seen."
+      },
+      "uncertainty": [
+        "Too small and distant to describe further; no identity can be or is inferred."
+      ]
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-2dfdf07bff",
+      "label": "Silver sedan crossing the aisle",
+      "category": "car (sedan)",
+      "category_status": "confirmed",
+      "properties": {
+        "colour": "silver",
+        "motion": "at the right of the aisle at frame 12, centre-left at frame 13, absent at 14"
+      },
+      "components": [],
+      "visibility": "Frames 12-13.",
+      "identity_continuity": {
+        "status": "probable",
+        "duplication_flag": false,
+        "basis": "Same colour and shape in two consecutive stills, displaced along the aisle."
+      },
+      "uncertainty": [
+        "Movement is inferred from displacement between two stills 2 s apart (overlay source time)."
+      ]
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-c2fc0b5c2a",
+      "label": "Blue vehicle on the background access road",
+      "category": "vehicle (small, blue)",
+      "category_status": "confirmed",
+      "properties": {
+        "motion": "crosses the background road left to right in frames 21-23, and again left to right in frames 24-27"
+      },
+      "components": [],
+      "visibility": "Frames 21-27.",
+      "identity_continuity": {
+        "status": "unresolved",
+        "duplication_flag": false,
+        "basis": "Recorded as one identity per spec 6.5 (no explicit evidence of two). A single vehicle would have to return to the left between frames 23 and 24 (overlay source t 43 -> 44 s); two vehicles are equally possible."
+      },
+      "uncertainty": [
+        "One or two vehicles: unresolved."
+      ]
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-43468b6965",
+      "label": "Light-coloured sedan moving in the late wide view",
+      "category": "car (sedan)",
+      "category_status": "confirmed",
+      "properties": {
+        "colour": "beige/light",
+        "motion": "changes position and heading in the middle-left of the lot"
+      },
+      "components": [],
+      "visibility": "Seen moving at least frames 191-198 (PKT-CCTV-003 overlay source t 85-92 s).",
+      "identity_continuity": {
+        "status": "probable",
+        "duplication_flag": false,
+        "basis": "Same car in consecutive stills with progressive displacement and rotation."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-cbf6213488",
+      "label": "Pole with two placards",
+      "category": "utility pole with attached placards",
+      "category_status": "probable",
+      "properties": {
+        "placards": "upper: white placard with a dark figure and red stripes; lower: white registration-plate-like plate with dark alphanumeric characters",
+        "setting": "on a grass island beside painted parking bays, in front of a road and hedge"
+      },
+      "components": [],
+      "visibility": "Frames 82-104 and 106-130 in tight and close-up views.",
+      "identity_continuity": {
+        "status": "probable",
+        "duplication_flag": false,
+        "basis": "Same pole and placard layout in the tight views of PKT-CCTV-002 and -003."
+      },
+      "uncertainty": [
+        "The plate characters are legible in the close-ups (frames 101-108, 125-127) but are deliberately not transcribed: a vehicle-registration-like plate is identifying information.",
+        "Relation of the plate to any vehicle is unknown."
+      ]
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-3e3c8cc000",
+      "label": "Parked vehicles, elevated wide view",
+      "category": "group of parked vehicles",
+      "category_status": "confirmed",
+      "properties": {
+        "count": "dozens",
+        "notable": "red pickup and red SUV in the foreground; dark SUVs, silver and white cars in rows"
+      },
+      "components": [],
+      "visibility": "View A: frames 2-53 and 55-75.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Group record; individual vehicles not tracked."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-4d2fbc7313",
+      "label": "White box trucks and work van, background",
+      "category": "group of service vehicles",
+      "category_status": "probable",
+      "properties": {
+        "appearance": "two white box trucks and a white van with roof racks parked near the background road"
+      },
+      "components": [],
+      "visibility": "View A.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Group record."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-4d225b2b4c-OBJ-9a43b623b7",
+      "label": "Parked vehicles, late wide view",
+      "category": "group of parked vehicles",
+      "category_status": "confirmed",
+      "properties": {
+        "count": "dozens, in many rows"
+      },
+      "components": [],
+      "visibility": "View H: frames 146-210.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Group record; some placements change between stills."
+      },
+      "uncertainty": []
+    }
+  ]
+}

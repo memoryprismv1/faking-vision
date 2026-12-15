@@ -1,0 +1,18 @@
+[
+  {
+    "id": "VP-e7ae6bc69a",
+    "name": "Source camera",
+    "role": "source",
+    "observer": {
+      "type": "camera",
+      "description": "Single still photograph; device unknown (no EXIF metadata in the file)."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Standing eye height or slightly above, on the customer/pass side of a foreground counter, a few metres from the oven stack.",
+      "orientation": "Facing the back wall roughly head-on; slight downward tilt.",
+      "description": "Both workers are seen from behind. Foreground counter and food at the bottom edge are closest to the camera.",
+      "basis": "Relational: foreground counter fills the bottom edge; back-wall tile rows are nearly horizontal; tops of the bowl stacks and shelf are seen slightly from above. No calibration."
+    }
+  }
+]

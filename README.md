@@ -56,7 +56,7 @@ The packet records the information authorised for downstream use, together with 
 - **packet_provenance — Provenance:** source and packet history, including available source identifiers, hashes, authorship and timestamps. Missing provenance is not to be invented.
 - **dispute — Disputes:** open questions, competing interpretations and what evidence or decision would resolve them.
 
-The exact required files and fields depend on the source and the authoritative specification. The list above is an orientation, not a substitute schema.
+The exact required files and fields depend on the source and the authoritative specification. The list above is an orientation, not a substitute schema. Draft JSON schemas for OI, MSRM, TD, TIR, dispute and the snapshot manifest are in [`SPECIFICATION/FV_Core_Packet_Schemas.md`](SPECIFICATION/FV_Core_Packet_Schemas.md); check a packet with `python TOOLS/fv_validate_packet_schemas.py <packet_dir>`.
 
 A packet distinguishes what is committed from what is still under investigation. Unresolved candidates and disputes remain outside the committed inventory until the evidence supports a decision. The packet is intended to be portable and checkable: material claims should be traceable to source evidence or explicitly retained as inference, uncertainty or unresolved work.
 
@@ -144,7 +144,9 @@ Faking Vision grew out of an exploration of how biological vision works and how 
 
 **Making Vision** is the foundational architectural synthesis.
 
-[Making Vision V2 – Reading](https://www.memoryprism.com/readings/making-vision-v2)
+[Making Vision V2 – Reading](https://www.memoryprism.com/readings/making-vision-v2) · repository copy: [docs/making-vision-v2.md](docs/making-vision-v2.md)
+
+The earlier [Making Vision V1](docs/making-vision-v1.md) is kept for historical context; V2 supersedes it.
 
 Making Vision considers how current sensory information interacts with existing knowledge, spatial structure, expectations, internal state and selective allocation of processing. It is a working synthesis, not an established published biological theory and not a claim that FV reproduces the biological visual system.
 
@@ -198,7 +200,9 @@ The [FV versioning status](docs/FV_VERSIONING_STATUS.md) explains the current sp
 - [Agent skill](SKILL.md)
 - [Working Process Specification](SPECIFICATION/FV_Working_Process_Specification.md)
 - [Historical v0.24 specification snapshot](SPECIFICATION/FV_Working_Process_Specification_v0.24_Historical.md) — reference only
+- [Making Vision V2](docs/making-vision-v2.md) — repository copy of the architectural synthesis; [V1](docs/making-vision-v1.md) — historical only
 - [FV research foundations and operational evidence map](docs/FV_RESEARCH_FOUNDATIONS.md)
+- [FV core packet schemas (draft)](SPECIFICATION/FV_Core_Packet_Schemas.md) — OI, MSRM, TD, TIR, dispute, snapshot manifest; legacy example test results
 - [Operation implementation status](docs/FV_OPERATION_IMPLEMENTATION_STATUS_2026-11-11.md)
 - [Documentation audit and cleanup baseline](docs/FV_DOCUMENTATION_BASELINE_2026-11-11.md)
 - [FV versioning status](docs/FV_VERSIONING_STATUS.md)

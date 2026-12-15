@@ -1,0 +1,94 @@
+{
+  "tir_id": "TIR-510626d183",
+  "packet_id": "PKT-b0dc01710b",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "status": "Blind analysis: built before opening the Old_macdonald packet this video was rendered from.",
+  "sampling_log": [
+    {
+      "pass": "overview",
+      "method": "2 fps contact sheet (fps filter)",
+      "inspection_resolution": "320 px wide",
+      "finding": "Three shots; animals appear in shot 3; fade at start."
+    },
+    {
+      "pass": "exact quarter-second pass",
+      "method": "every 6th frame by index",
+      "inspection_resolution": "320 px wide",
+      "finding": "Shot boundaries near frames 95 and 144; waving 12-54; walking in shot 2; pig, sheep, second duck in shot 3."
+    },
+    {
+      "pass": "cut and fade detection",
+      "method": "per-frame mean difference and histogram correlation (engineering)",
+      "finding": "Hard cuts at frames 95 and 144; fade-in 0-13; brightening from 236."
+    },
+    {
+      "pass": "dense pass shot 3",
+      "frames": "177-210 every 3rd frame",
+      "inspection_resolution": "400 px wide",
+      "finding": "Two cows only; sheep emerges from behind farmer ~186; pig rolls 195-210; duck 2 appears 201."
+    },
+    {
+      "pass": "occlusion crop",
+      "frames": "198-226 every 4th frame",
+      "inspection_resolution": "crop 500x310 shown at 300 px",
+      "finding": "Cow 2 slides behind the sheep and is fully hidden from ~214."
+    },
+    {
+      "pass": "camera motion",
+      "method": "phase correlation per shot on barn regions",
+      "finding": "Shot 1 static (weak), shot 2 pans right (~17 px over 25 frames), shot 3 slight vertical drift."
+    },
+    {
+      "pass": "end check",
+      "frames": "235-239",
+      "inspection_resolution": "320 px wide",
+      "finding": "Brightening toward white; scene content unchanged."
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CAND-d5b2a49d0b",
+      "observation": "apparent third cow at the left of shot 3 (overview sheet)",
+      "status": "rejected",
+      "disposition": "Cow 1 emerging from behind the farmer; dense frames show only two cows."
+    },
+    {
+      "candidate_id": "CAND-c6003b7857",
+      "observation": "shot-1 cow vs shot-3 cows",
+      "status": "unresolved",
+      "disposition": "assigned provisionally to Cow 1; placement conflict (front of vs behind fence)."
+    },
+    {
+      "candidate_id": "CAND-55d0acf4b7",
+      "observation": "second duck appears at frame 201 with no visible entry",
+      "status": "unresolved",
+      "disposition": "committed as Duck 2; entry mode unresolved (occlusion vs generation artefact)."
+    },
+    {
+      "candidate_id": "CAND-117f67fa5a",
+      "observation": "Cow 2 disappears around frame 214",
+      "status": "rejected",
+      "disposition": "Not an exit: occluded by the sheep (crop sequence 198-226)."
+    },
+    {
+      "candidate_id": "CAND-b89cec9b6a",
+      "observation": "farmer's mouth movements in shot 1",
+      "status": "unresolved",
+      "disposition": "Recorded as mouth opening/closing; 'singing' not committed (audio not analysed)."
+    }
+  ],
+  "generated_media_checks": {
+    "note": "Checks specific to generated video, where objects can appear or vanish without physical cause.",
+    "appearance_without_entry": [
+      "Duck 2 at frame 201 (unresolved)"
+    ],
+    "count_changes_explained_by_occlusion": [
+      "cows in shot 3",
+      "sheep before 186",
+      "Cow 2 after 214"
+    ],
+    "identity_breaks_at_cuts": [
+      "Cow 1 placement changes between shots 1 and 2/3"
+    ]
+  }
+}

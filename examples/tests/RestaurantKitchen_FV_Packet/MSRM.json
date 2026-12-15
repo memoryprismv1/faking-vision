@@ -1,0 +1,250 @@
+{
+  "packet_id": "PKT-b92d80a2f0",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "coordinate_note": "Image-relative. bbox_px_approx in OI are analyst estimates on the 960x636 source. Depth order comes from occlusion, not measurement.",
+  "scenes": [
+    {
+      "scene_id": "SCN-c9528f4f3f",
+      "viewpoint_id": "VP-e7ae6bc69a",
+      "background": {
+        "description": "Commercial kitchen line. Back wall of cream square tiles with a horizontal band of quilted (diamond-pattern) stainless panels. Two to three black vertical pipes rise behind the left unit. Stainless counters run along the back on both sides of the oven stack. A stone-topped counter (speckled, granite-like) runs across the bottom foreground, with a dark block at the lower right corner. A tall stainless cabinet or panel stands at the far right.",
+        "unresolved_background_items": [
+          {
+            "region_id": "REG-8e8b9b340c",
+            "item": "black vertical pipes behind the left unit",
+            "candidates": [
+              "exhaust/flue pipes",
+              "gas or utility lines"
+            ],
+            "status": "unresolved"
+          },
+          {
+            "region_id": "REG-0f9e678d37",
+            "item": "tall stainless unit at far right",
+            "candidates": [
+              "cabinet",
+              "ice machine",
+              "refrigerator"
+            ],
+            "status": "unresolved"
+          },
+          {
+            "region_id": "REG-a29fc1848b",
+            "item": "dark block at lower right foreground",
+            "candidates": [
+              "wooden block or board",
+              "counter edge"
+            ],
+            "status": "unresolved"
+          }
+        ]
+      },
+      "entities": [
+        {
+          "id": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "position": "centre-right; dominates the middle of the frame",
+          "depth": "behind Person B"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-6ff66b5bf1",
+          "position": "centre, in front of the oven stack's left half"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-887222647e",
+          "position": "far left, partly cut by the left edge"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-68deb8005f",
+          "position": "upper left, behind Person A"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-49e6fbb3d1",
+          "position": "on top of the left unit"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-bc95ca3107",
+          "position": "on top of the left unit, right end"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-6ed8726a50",
+          "position": "upper right, right of the oven stack"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-8934c88ffb",
+          "position": "on the right shelf"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-07b37fadde",
+          "position": "on the right shelf, right end"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-92b3a969dc",
+          "position": "on the right shelf, far right"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-e22aac749e",
+          "position": "right of the oven stack, below the shelf"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-97c360bc31",
+          "position": "right, on the counter beside the microwave"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-7aa6ebc913",
+          "position": "right counter, left of the mixing bowl"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-dcca59a6fb",
+          "position": "lower right, floor level"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-7d6f4b08eb",
+          "position": "lower right, leaning between oven stand and bins"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-51dd3f01f4",
+          "position": "bottom centre-right foreground"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-f2e715bf0e",
+          "position": "bottom right foreground"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-e31d98f808",
+          "position": "right edge, lower middle"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-d30c8c387a",
+          "position": "left counter, behind Person A"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-a9f1f0937d",
+          "position": "left counter, in front of Person A"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-69695af7a3",
+          "position": "below the left counter"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-56da30a053",
+          "position": "bottom left foreground"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-fa4b185f80",
+          "position": "bottom centre, right of Person B's legs"
+        },
+        {
+          "id": "PKT-b92d80a2f0-OBJ-28888a2d85",
+          "position": "under the bottom oven deck"
+        }
+      ],
+      "relationships": [
+        {
+          "rel_id": "REL-e711bfd1e7",
+          "subject": "PKT-b92d80a2f0-OBJ-6ff66b5bf1",
+          "relation": "in front of (occludes part of)",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-2e7aca9a9a",
+          "subject": "PKT-b92d80a2f0-OBJ-6ff66b5bf1",
+          "relation": "faces",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-60a8bca92c",
+          "subject": "PKT-b92d80a2f0-OBJ-887222647e",
+          "relation": "in front of",
+          "object": "PKT-b92d80a2f0-OBJ-68deb8005f",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-35e7e71df3",
+          "subject": "PKT-b92d80a2f0-OBJ-887222647e",
+          "relation": "left of",
+          "object": "PKT-b92d80a2f0-OBJ-6ff66b5bf1",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-e793ebbe1b",
+          "subject": "PKT-b92d80a2f0-OBJ-49e6fbb3d1",
+          "relation": "on top of",
+          "object": "PKT-b92d80a2f0-OBJ-68deb8005f",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-3cbe469b3a",
+          "subject": "PKT-b92d80a2f0-OBJ-bc95ca3107",
+          "relation": "on top of",
+          "object": "PKT-b92d80a2f0-OBJ-68deb8005f",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-313be27233",
+          "subject": "PKT-b92d80a2f0-OBJ-68deb8005f",
+          "relation": "left of, partly behind",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-be68c0c9b2",
+          "subject": "PKT-b92d80a2f0-OBJ-e22aac749e",
+          "relation": "below",
+          "object": "PKT-b92d80a2f0-OBJ-6ed8726a50",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-2126b5ee86",
+          "subject": "PKT-b92d80a2f0-OBJ-97c360bc31",
+          "relation": "on",
+          "object": "green cutting board (part of right counter)",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-fa7ee8a1ca",
+          "subject": "PKT-b92d80a2f0-OBJ-7d6f4b08eb",
+          "relation": "leaning, in front of",
+          "object": "PKT-b92d80a2f0-OBJ-dcca59a6fb",
+          "status": "probable"
+        },
+        {
+          "rel_id": "REL-5bcb997ca6",
+          "subject": "PKT-b92d80a2f0-OBJ-51dd3f01f4",
+          "relation": "in front of (closer to camera than)",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-110decc091",
+          "subject": "PKT-b92d80a2f0-OBJ-f2e715bf0e",
+          "relation": "right of",
+          "object": "PKT-b92d80a2f0-OBJ-51dd3f01f4",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-ce58ebca11",
+          "subject": "PKT-b92d80a2f0-OBJ-a9f1f0937d",
+          "relation": "on the counter in front of",
+          "object": "PKT-b92d80a2f0-OBJ-887222647e",
+          "status": "confirmed"
+        },
+        {
+          "rel_id": "REL-f14ebd07c0",
+          "subject": "PKT-b92d80a2f0-OBJ-fa4b185f80",
+          "relation": "leaning near, behind Person B's right leg",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "probable"
+        },
+        {
+          "rel_id": "REL-f6de5cdbbb",
+          "subject": "PKT-b92d80a2f0-OBJ-28888a2d85",
+          "relation": "under",
+          "object": "PKT-b92d80a2f0-OBJ-807d8367d6",
+          "status": "confirmed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "VP-9dc5b3ae42",
+    "name": "Depicted camera ('ID:001')",
+    "role": "source",
+    "observer": {
+      "type": "camera (as depicted in the stills)",
+      "description": "The burned-in text 'ID:001' appears on every still; one camera with changing views is probable."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Elevated above a parking lot (view A at the first still).",
+      "orientation": "Looking down across the lot toward trees and a road.",
+      "description": "View changes across the presentation: wide, tight and close-up views, with zooming sequences in frames 80-84, 101-102, 109-121 and 124-133.",
+      "basis": "Shared 'ID:001' overlay; continuous zoom-like sequences between views; numeric readout that changes with the view (possibly pan/tilt/zoom values; unresolved). The presentation's own camera is not a physical viewpoint; this record describes the depicted camera."
+    }
+  }
+]

@@ -1,0 +1,190 @@
+{
+  "report_type": "FV validation report",
+  "packet_id": "PKT-98cbdc751d",
+  "validated_at": "2026-11-26T09:56:29+00:00",
+  "validator": "Claude Opus 5.5 via validate_packet.py (same agent that generated the packet; not independent)",
+  "specification": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "results": {
+    "json_parsing": "PASS",
+    "schema_validation": "PASS",
+    "structural_consistency": "PASS",
+    "fv_semantic_validation": "PASS",
+    "dispute_reconciliation_state": "dispute.json status \"none\"; rendering gate open for compilation",
+    "compilation_readiness": "READY",
+    "independent_visual_audit": "NOT RUN (no reconstruction exists)"
+  },
+  "rebuild_assessment": {
+    "outcome": "REBUILD NOT INDICATED",
+    "reason": "Packet was generated under the current authoritative specification and carries packet_provenance.json and viewpoint.json.",
+    "next_step": "None."
+  },
+  "checks": [
+    {
+      "check_id": "FILES-01",
+      "description": "Required files present (spec 10.1)",
+      "result": "PASS",
+      "detail": "all present"
+    },
+    {
+      "check_id": "JSON-01",
+      "description": "All JSON files parse",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "SCHEMA-packet_provenance.json",
+      "description": "packet_provenance.json validates against FV_Packet_Provenance_Schema.json",
+      "result": "PASS",
+      "detail": "valid"
+    },
+    {
+      "check_id": "SCHEMA-viewpoint.json",
+      "description": "viewpoint.json validates against FV_Viewpoint_Schema.json",
+      "result": "PASS",
+      "detail": "valid"
+    },
+    {
+      "check_id": "ID-01",
+      "description": "packet_id consistent across files",
+      "result": "PASS",
+      "detail": "PKT-98cbdc751d"
+    },
+    {
+      "check_id": "OI-01",
+      "description": "Every OI identity is unique",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "OI-02",
+      "description": "OI object IDs are packet-scoped <packet_id>-OBJ-<hash>",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "OI-03",
+      "description": "Every OI component belongs to one declared identity and is unique",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "OI-04",
+      "description": "Inventory locked",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "VP-01",
+      "description": "One viewpoint record; IDs unique",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "MSRM-01",
+      "description": "Every MSRM reference points to a declared identity or background",
+      "result": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check_id": "MSRM-02",
+      "description": "Background kept separate from object inventory",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "TD-01",
+      "description": "Video packet contains TD with timeline",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "TD-02",
+      "description": "Timeline intervals ordered and non-overlapping",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "TD-03",
+      "description": "Every TD identity points to a declared persistent identity",
+      "result": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check_id": "TD-04",
+      "description": "Interval evidence frames fall inside their intervals",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "SNAP-01",
+      "description": "Snapshot references resolve and hashes match",
+      "result": "PASS",
+      "detail": "17 snapshots"
+    },
+    {
+      "check_id": "SNAP-02",
+      "description": "Only permitted snapshot subfolders used",
+      "result": "PASS",
+      "detail": "['objs', 'verification']"
+    },
+    {
+      "check_id": "SNAP-03",
+      "description": "No nested folders inside snapshot subfolders",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "DSP-01",
+      "description": "dispute.json aggregate status explicit and valid",
+      "result": "PASS",
+      "detail": "none"
+    },
+    {
+      "check_id": "DSP-02",
+      "description": "No dispute records contradict aggregate status",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "README-01",
+      "description": "README records source, purpose, version and limitations",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "check_id": "README-02",
+      "description": "README counts match TD",
+      "result": "PASS",
+      "detail": "README ('14', '16'); TD 14 intervals, 16 changes"
+    },
+    {
+      "check_id": "AUDIO-01",
+      "description": "Audio not included, so no audio/transcript files required",
+      "result": "PASS",
+      "detail": "audio stream exists in source but was not intentionally included"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "notice",
+      "layer": "TD",
+      "record": "timeline",
+      "issue": "13 gaps between intervals, each ≤0.5 s, e.g. [(2.0, 2.25), (4.25, 4.5), (5.25, 5.5)]. Each is covered by the declared boundary_precision (transition lies between adjacent samples).",
+      "required_change": "None required; keep boundary_precision with each interval."
+    }
+  ],
+  "repairs_performed": "None. Validation does not repair.",
+  "previous_validation": {
+    "report": "validation_run1.json",
+    "summary": {
+      "json_parsing": "PASS",
+      "schema_validation": "PASS",
+      "structural_consistency": "PASS",
+      "fv_semantic_validation": "PASS WITH MINOR FINDINGS",
+      "dispute_reconciliation_state": "dispute.json status \"none\"; rendering gate open for compilation",
+      "compilation_readiness": "READY",
+      "independent_visual_audit": "NOT RUN (no reconstruction exists)"
+    },
+    "findings_then": 8
+  }
+}

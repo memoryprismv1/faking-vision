@@ -11,7 +11,11 @@ it.
 Before performing visual analysis, investigation, assembly, merge,
 reconstruction, or audit, read both the current
 [Making Vision V2 material](https://www.memoryprism.com/readings/making-vision-v2)
-and the repository's [FV research foundations](docs/FV_RESEARCH_FOUNDATIONS.md).
+(repository copy: [docs/making-vision-v2.md](docs/making-vision-v2.md), which
+satisfies the prerequisite when the URL is unreachable) and the repository's
+[FV research foundations](docs/FV_RESEARCH_FOUNDATIONS.md). Making Vision V1
+([docs/making-vision-v1.md](docs/making-vision-v1.md)) is historical context
+only; V2 supersedes it.
 Making Vision is the architectural synthesis; the research document maps
 empirical/theoretical findings to FV procedures and states their limits. The
 active agent skill treats both as prerequisites. If either cannot be accessed,
@@ -61,6 +65,23 @@ FV operations produce actual artifacts, not merely prose responses.
 - `fv audit` produces an independent JSON audit artifact when file creation is available; the JSON report is primary and a human-readable summary is supplementary.
 
 **Batch audit is separate:** the offline `TOOLS/fv_audit_batch.py` utility aggregates existing audit reports. It is not a native `fv audit batch` skill command and does not re-audit media.
+
+**Experimental source-frame probe:** `TOOLS/fv_source_frame_probe.py` is a separate, label-free image-measurement utility for testing source-first observation. Run:
+
+```bash
+python TOOLS/fv_source_frame_probe.py path/to/source-image.png --max-side 512 --min-region-pixels 16
+```
+
+For a selected video frame, the probe can also emit one machine-checkable TD timeline interval:
+
+```bash
+python TOOLS/fv_source_frame_probe.py path/to/frame.png \
+  --td-source-id SRC-01b2c3d4e5 --frame-index 298 --region-index 0
+```
+
+Supply the exact `TD.source.source_id` and zero-based source frame index. The region index selects one measured proposal because the current TD specification defines one structured observation payload per timeline interval; do not create overlapping intervals for multiple regions in the same frame. Unselected proposals remain measurements, not packet observations. The emitted interval uses source-pixel coordinates (mapped back from any working-image downscale), carries the frame in `evidence_frames[]`, and is marked unresolved/not committed. It does not assign an OI identity or candidate. The operator must assess the region and integrate supported observations into the packet; the output is an interval fragment, not a complete TD.json file.
+
+It reports connected colour regions, bounding boxes, centroids, mean RGB values, and the image scaling used. It does not identify semantic objects, infer identity, track objects across frames, or validate FV packet claims. Treat its regions as candidate measurements only; it is not a replacement for the FV Working Process Specification or a general-purpose vision model.
 
 When file creation and packaging are available, do not substitute a textual dump of the packet for the packet ZIP. Do not simulate file creation by printing what the files would contain.
 

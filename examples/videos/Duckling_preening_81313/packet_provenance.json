@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "PKT-98cbdc751d",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "packet_generator": {
+    "agent_id": null,
+    "model_provider": "Anthropic",
+    "model_name": "Claude Opus 5.5",
+    "model_version": "claude-opus-5-5",
+    "run_id": "RUN-ccc12455ea",
+    "generated_at": "2026-11-26T09:49:13+00:00",
+    "identity_source": "agent_declaration"
+  },
+  "media": {
+    "media_id": "MEDIA-6b86464823",
+    "media_type": "video",
+    "sha256": "67b099338d982f943ffed599505aa8b254023c2153a5324b36ecb8f97ff19bb2",
+    "media_generator": null,
+    "embedded_provenance": [
+      {
+        "format": "C2PA",
+        "validation_status": "unverified",
+        "issuer": null,
+        "model_claim": null,
+        "generated_at": null,
+        "claim_reference": null,
+        "note": "No C2PA/content-credential tooling was run; presence is not established either way."
+      }
+    ],
+    "attribution": {
+      "title": "File:Duckling preening (81313).webm",
+      "creator": "Rhododendrites",
+      "source_statement": "Own work (as stated on the Commons file page)",
+      "description_on_source_page": "Mallard duckling preening in Central Park, NYC.",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Duckling_preening_(81313).webm",
+      "date_on_source_page": "Structured data lists 8 August 2019; upload 23 August 2019",
+      "camera_location_on_source_page": "40.779079, -73.967097",
+      "retrieval_note": "Video file supplied by the user as an attachment on 2026-11-26; Commons page read via a mirror (c.enwp.org) because the canonical URL was not reachable from this environment."
+    }
+  }
+}

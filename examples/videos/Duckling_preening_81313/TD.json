@@ -1,0 +1,555 @@
+{
+  "packet_id": "PKT-98cbdc751d",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "td_is_authoritative": true,
+  "source": {
+    "source_id": "SRC-c980ad1398",
+    "media_id": "MEDIA-6b86464823",
+    "sha256": "67b099338d982f943ffed599505aa8b254023c2153a5324b36ecb8f97ff19bb2",
+    "duration_s": 26.12,
+    "frame_rate": "19001/317 (about 59.94 fps)",
+    "frame_count": 1565,
+    "dimensions": "1920x1080",
+    "video_codec": "VP9",
+    "audio": "Opus stereo 48 kHz present; not included in this packet and not analysed",
+    "cuts": "None detected (scene-change detector at threshold 0.15 and visual inspection)",
+    "camera_motion": "None detected"
+  },
+  "temporal_structure": "One continuous shot. Temporal leaves defined by OBJ_A head posture, OBJ_B passage, OBJ_A walking exit, and the empty end state. Interval keys are stable IDs, not sequence numbers; order is the list order.",
+  "off_screen_convention": "An identity is listed off_screen in every interval where it is not visible, before entry as well as after exit.",
+  "timeline": [
+    {
+      "observation_id": "OBS-55c43ae122",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 0.0,
+      "end_s": 2.0,
+      "start_frame": 0,
+      "end_frame": 120,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "standing; head up, facing right; bill forward"
+      },
+      "evidence_frames": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ]
+    },
+    {
+      "observation_id": "OBS-4bc0ca4fe0",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 2.25,
+      "end_s": 4.25,
+      "start_frame": 135,
+      "end_frame": 255,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "standing; head lowered forward and down toward the breast; face mostly hidden; body tilted forward, tail down fanned"
+      },
+      "evidence_frames": [
+        135,
+        180,
+        240,
+        255
+      ]
+    },
+    {
+      "observation_id": "OBS-26b617bef7",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 4.5,
+      "end_s": 5.25,
+      "start_frame": 270,
+      "end_frame": 315,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head raised, facing right"
+      },
+      "evidence_frames": [
+        270,
+        300,
+        315
+      ]
+    },
+    {
+      "observation_id": "OBS-b68f785804",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 5.5,
+      "end_s": 6.5,
+      "start_frame": 330,
+      "end_frame": 390,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head turning (5.5 s) then turned back over the body, bill in dorsal/flank down"
+      },
+      "evidence_frames": [
+        330,
+        345,
+        390
+      ]
+    },
+    {
+      "observation_id": "OBS-8c16193dc4",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 6.75,
+      "end_s": 7.25,
+      "start_frame": 405,
+      "end_frame": 435,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head turned toward camera, bill pointing down"
+      },
+      "evidence_frames": [
+        405,
+        420,
+        435
+      ]
+    },
+    {
+      "observation_id": "OBS-a359faba48",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 7.5,
+      "end_s": 9.5,
+      "start_frame": 450,
+      "end_frame": 569,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head turned back over the body, bill in dorsal/flank down"
+      },
+      "evidence_frames": [
+        450,
+        480,
+        540,
+        569
+      ]
+    },
+    {
+      "observation_id": "OBS-c994ee29b7",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 9.75,
+      "end_s": 10.25,
+      "start_frame": 584,
+      "end_frame": 614,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head toward camera, bill pointing down; both legs visible"
+      },
+      "evidence_frames": [
+        584,
+        599,
+        614
+      ]
+    },
+    {
+      "observation_id": "OBS-ceb7a970d6",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 10.5,
+      "end_s": 14.75,
+      "start_frame": 629,
+      "end_frame": 884,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head up, facing right; brief bill-raised moments at about 12.0 s and 14.5 s; far foot briefly lifted at about 14.0 s (TIR only)"
+      },
+      "evidence_frames": [
+        629,
+        719,
+        839,
+        869,
+        884
+      ]
+    },
+    {
+      "observation_id": "OBS-b5811a8c5d",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 15.0,
+      "end_s": 19.75,
+      "start_frame": 899,
+      "end_frame": 1184,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head turning (15.0 s) then sustained head-back posture with bill in dorsal/flank down; brief head swing over the back at about 16.75-17.0 s"
+      },
+      "evidence_frames": [
+        899,
+        959,
+        1019,
+        1079,
+        1139,
+        1184
+      ]
+    },
+    {
+      "observation_id": "OBS-83ed198940",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 19.8,
+      "end_s": 22.0,
+      "start_frame": 1187,
+      "end_frame": 1319,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc",
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "off_screen": [],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "sustained head-back posture continues",
+        "PKT-98cbdc751d-OBJ-e5e9b36e80": "enters at left edge (bill 19.8 s, head by 20.05 s); passes behind OBJ_A left to right"
+      },
+      "evidence_frames": [
+        1187,
+        1196,
+        1199,
+        1214,
+        1229,
+        1259,
+        1274,
+        1304,
+        1319
+      ],
+      "note": "Split from TL9 at OBJ_B's entry so the visible list is exact (validation run 1 finding). Start boundary precision for OBJ_B entry: about 0.1-0.25 s."
+    },
+    {
+      "observation_id": "OBS-15f1a8d9b4",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 22.25,
+      "end_s": 22.5,
+      "start_frame": 1334,
+      "end_frame": 1349,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc",
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "off_screen": [],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "head swung up and around; at 22.5 s the back of the head faces the camera",
+        "PKT-98cbdc751d-OBJ-e5e9b36e80": "rear and tail crossing the right edge; last fragment at 22.5 s"
+      },
+      "evidence_frames": [
+        1334,
+        1343,
+        1349
+      ]
+    },
+    {
+      "observation_id": "OBS-a7cdbf8804",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 22.75,
+      "end_s": 23.5,
+      "start_frame": 1364,
+      "end_frame": 1409,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "standing; head up, facing right"
+      },
+      "evidence_frames": [
+        1364,
+        1379,
+        1394,
+        1409
+      ]
+    },
+    {
+      "observation_id": "OBS-c04ed687ed",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 23.75,
+      "end_s": 25.9,
+      "start_frame": 1424,
+      "end_frame": 1552,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc"
+      ],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "PKT-98cbdc751d-OBJ-b7ae76acbc": "walking right and toward the camera; leaves through the right/bottom-right edge"
+      },
+      "evidence_frames": [
+        1424,
+        1439,
+        1454,
+        1469,
+        1484,
+        1499,
+        1513,
+        1528,
+        1534,
+        1543,
+        1552
+      ]
+    },
+    {
+      "observation_id": "OBS-1b796ca58e",
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "start_s": 26.0,
+      "end_s": 26.12,
+      "start_frame": 1558,
+      "end_frame": 1564,
+      "boundary_precision": "±0.25 s (boundary lies between adjacent quarter-second samples)",
+      "visible": [],
+      "off_screen": [
+        "PKT-98cbdc751d-OBJ-b7ae76acbc",
+        "PKT-98cbdc751d-OBJ-e5e9b36e80"
+      ],
+      "state": {
+        "scene": "no animate entity visible; background only"
+      },
+      "evidence_frames": [
+        1558,
+        1564
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "EVT-16f375f158",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        2.0,
+        2.25
+      ],
+      "change": "head: up/facing right -> lowered forward"
+    },
+    {
+      "event_id": "EVT-b889664302",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        4.25,
+        4.5
+      ],
+      "change": "head: lowered -> raised facing right"
+    },
+    {
+      "event_id": "EVT-c5983dbc89",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        5.25,
+        5.75
+      ],
+      "change": "head: facing right -> turned back over body"
+    },
+    {
+      "event_id": "EVT-3b508b465b",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        6.5,
+        6.75
+      ],
+      "change": "head: turned back -> toward camera, bill down"
+    },
+    {
+      "event_id": "EVT-0146a39ed0",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        7.25,
+        7.5
+      ],
+      "change": "head: toward camera -> turned back over body"
+    },
+    {
+      "event_id": "EVT-e729f03493",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        9.5,
+        9.75
+      ],
+      "change": "head: turned back -> toward camera, bill down"
+    },
+    {
+      "event_id": "EVT-6049be6bd5",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        10.25,
+        10.5
+      ],
+      "change": "head: toward camera -> up, facing right"
+    },
+    {
+      "event_id": "EVT-6c45958ab0",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        14.75,
+        15.25
+      ],
+      "change": "head: facing right -> turned back over body (start of sustained bout)"
+    },
+    {
+      "event_id": "EVT-79d42a329f",
+      "id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "at_s": [
+        19.8,
+        20.05
+      ],
+      "change": "entry: bill then head appear at left edge",
+      "change_type": "entry"
+    },
+    {
+      "event_id": "EVT-ce153d2eed",
+      "id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "at_s": [
+        20.5,
+        20.75
+      ],
+      "change": "head leaves frame through top edge while body enters",
+      "change_type": "partial exit / partial entry"
+    },
+    {
+      "event_id": "EVT-00c5e9f1a4",
+      "id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "at_s": [
+        21.0,
+        22.0
+      ],
+      "change": "relationship: becomes partially occluded by OBJ_A while passing behind it",
+      "change_type": "occlusion relationship"
+    },
+    {
+      "event_id": "EVT-95be3c92d8",
+      "id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+      "at_s": [
+        22.5,
+        22.6
+      ],
+      "change": "exit through right edge (absent from 22.6 s)",
+      "change_type": "exit"
+    },
+    {
+      "event_id": "EVT-589eefd2f9",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        22.0,
+        22.25
+      ],
+      "change": "head: turned back -> swung up and around"
+    },
+    {
+      "event_id": "EVT-a228b10a29",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        22.5,
+        22.75
+      ],
+      "change": "head: facing away -> up, facing right"
+    },
+    {
+      "event_id": "EVT-917799602f",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        23.5,
+        23.75
+      ],
+      "change": "standing -> walking (first observed step: far foot lifted forward)",
+      "change_type": "behaviour"
+    },
+    {
+      "event_id": "EVT-e8df68ef0a",
+      "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+      "at_s": [
+        24.5,
+        25.9
+      ],
+      "change": "exit through right/bottom-right edge; last fragment at about 25.9 s, absent at 26.0 s",
+      "change_type": "exit"
+    }
+  ],
+  "persistence": {
+    "PKT-98cbdc751d-OBJ-b7ae76acbc": "One continuous identity 0.00-25.9 s; off-screen after exit.",
+    "PKT-98cbdc751d-OBJ-e5e9b36e80": "One identity (probable) 19.8-22.5 s; off-screen before entry and after exit. No evidence it re-enters."
+  },
+  "queryable_examples": [
+    {
+      "q": "When does the second bird first appear?",
+      "a": "About 19.8-20.05 s (bill then head at the left edge)."
+    },
+    {
+      "q": "Was the main duckling preening while the other bird passed?",
+      "a": "Its head was in the sustained head-back posture from about 15.25 s until about 22.0 s, which covers most of the other bird's passage (19.8-22.5 s)."
+    },
+    {
+      "q": "When does the main duckling start walking?",
+      "a": "Between 23.5 and 23.75 s."
+    },
+    {
+      "q": "When is the frame empty?",
+      "a": "From about 26.0 s to the end (26.12 s)."
+    }
+  ]
+}

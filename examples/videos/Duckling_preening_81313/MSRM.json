@@ -1,0 +1,160 @@
+{
+  "packet_id": "PKT-98cbdc751d",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "coordinate_note": "Positions are image-relative and qualitative. Normalised boxes (x0,y0,x1,y1 as fractions of 1920x1080) are approximate analyst estimates from inspected frames, not measurements. No physical coordinates exist.",
+  "scenes": [
+    {
+      "scene_id": "SCN-8ca283a9af",
+      "viewpoint_id": "VP-be890791c9",
+      "interval_s": [
+        0.0,
+        26.12
+      ],
+      "background": {
+        "description": "Grey rock surface filling the lower and right parts of the frame, with a dark irregular crack running from mid-frame down to the right. Behind the subject, along the left-middle, a band of debris on the rock: twigs, dark leaf-like matter, a pale white fragment, a small yellow-orange fragment and a pale yellow-green stick. Above that, upper-left, a dark green-black region with scattered pale specular points. Small pale fragments on the rock at upper right. A brown out-of-focus strip along part of the top edge.",
+        "unresolved_background_items": [
+          {
+            "region_id": "REG-879be89c8c",
+            "item": "dark upper-left region",
+            "candidates": [
+              "water surface with reflections",
+              "wet dark rock or algae"
+            ],
+            "status": "unresolved",
+            "basis": "Out of focus; pale points could be reflections or texture."
+          },
+          {
+            "region_id": "REG-bbc66bc3ec",
+            "item": "brown strip at top edge",
+            "candidates": [
+              "log or wood",
+              "another rock or soil surface"
+            ],
+            "status": "unresolved"
+          },
+          {
+            "region_id": "REG-3236130202",
+            "item": "pale rounded form revealed behind OBJ_A's standing position after 24.0 s",
+            "candidates": [
+              "stone or rock lump",
+              "other object"
+            ],
+            "status": "unresolved; background",
+            "basis": "Previously occluded by OBJ_A."
+          }
+        ],
+        "note": "Background items are not inventory objects and do not authorise new entities."
+      },
+      "entities": [
+        {
+          "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "interval_s": [
+            0.0,
+            23.5
+          ],
+          "position": "Centre of frame, standing on the rock surface in front of the debris band.",
+          "approx_bbox_norm_at_0s": [
+            0.22,
+            0.17,
+            0.77,
+            0.88
+          ],
+          "orientation": "Body side-on, head end to the right; head orientation varies (see TD).",
+          "placement_stability": "Feet stay in about the same image location throughout; displacement is postural only."
+        },
+        {
+          "id": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "interval_s": [
+            23.75,
+            25.9
+          ],
+          "position": "Moves right and toward the camera (larger in frame, lower), then crosses the right/bottom-right edge.",
+          "approx_bbox_norm_at_24.5s": [
+            0.48,
+            0.3,
+            0.82,
+            1.0
+          ]
+        },
+        {
+          "id": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+          "interval_s": [
+            19.8,
+            22.5
+          ],
+          "position": "Upper part of the frame, moving from the left edge to the right edge, behind OBJ_A.",
+          "approx_path_norm": "Head at left edge around (0.0-0.10, 0.15-0.25) at 20.25 s; body around (0.10-0.45, 0.0-0.45) at 21.0 s; body around (0.55-0.95, 0.0-0.55) at 22.0 s; tail at right edge (0.95-1.0) at 22.3-22.4 s."
+        }
+      ],
+      "relationships": [
+        {
+          "rel_id": "REL-985160a53d",
+          "subject": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "relation": "standing on",
+          "object": "rock surface (background)",
+          "interval_s": [
+            0.0,
+            23.5
+          ],
+          "evidence_level": "direct"
+        },
+        {
+          "rel_id": "REL-b878dc96ee",
+          "subject": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "relation": "in front of",
+          "object": "debris band and dark upper-left region (background)",
+          "interval_s": [
+            0.0,
+            23.5
+          ],
+          "evidence_level": "relational (occlusion and focus)"
+        },
+        {
+          "rel_id": "REL-d27948d8c6",
+          "subject": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+          "relation": "behind (further from camera than)",
+          "object": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "interval_s": [
+            20.6,
+            22.4
+          ],
+          "evidence_level": "relational",
+          "basis": "OBJ_A's head and body overlap and hide parts of OBJ_B at about 21.25-21.75 s; OBJ_B's feet sit higher in the frame and are out of focus."
+        },
+        {
+          "rel_id": "REL-e91509d97a",
+          "subject": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+          "relation": "partially occluded by",
+          "object": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "interval_s": [
+            21.0,
+            22.0
+          ],
+          "evidence_level": "direct"
+        },
+        {
+          "rel_id": "REL-068324951f",
+          "subject": "PKT-98cbdc751d-OBJ-e5e9b36e80",
+          "relation": "partially outside frame (head above top edge)",
+          "object": "frame boundary",
+          "interval_s": [
+            20.6,
+            22.5
+          ],
+          "evidence_level": "direct"
+        },
+        {
+          "rel_id": "REL-ce668abb04",
+          "subject": "PKT-98cbdc751d-OBJ-b7ae76acbc",
+          "relation": "moves toward camera and right",
+          "object": "camera",
+          "interval_s": [
+            23.75,
+            25.9
+          ],
+          "evidence_level": "relational (growing image size, lower position, focus loss)"
+        }
+      ]
+    }
+  ]
+}

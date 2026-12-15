@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_MSRM_Schema.json",
+  "title": "FV Map Spatial Relationship Manager (MSRM.json)",
+  "description": "Draft. Where entities are and how they relate, at the precision the source supports (spec 8.2, 9.3, 10.3).",
+  "type": "object",
+  "required": [
+    "scenes"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    },
+    "certainty": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "probable",
+        "unresolved",
+        "rejected",
+        "Confirmed",
+        "Probable",
+        "Unresolved",
+        "Rejected"
+      ],
+      "description": "Spec 12 uncertainty states."
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "scene_id"
+      ],
+      "additionalProperties": true,
+      "anyOf": [
+        {
+          "required": [
+            "entities"
+          ]
+        },
+        {
+          "required": [
+            "entities_present"
+          ]
+        },
+        {
+          "required": [
+            "relationships"
+          ]
+        },
+        {
+          "required": [
+            "relations"
+          ]
+        }
+      ],
+      "description": "A scene must place entities or state relationships (entities / entities_present / relationships / relations).",
+      "properties": {
+        "scene_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "viewpoint_id": {
+          "type": "string",
+          "description": "VP-<hash>, or the reserved legacy literal VP-DEFAULT."
+        },
+        "interval_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "background": {
+          "description": "Visual setting; not an object inventory (spec 11)."
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "position"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/typedId"
+              },
+              "position": {
+                "type": "string"
+              },
+              "orientation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "subject",
+              "relation",
+              "object"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "rel_id": {
+                "$ref": "#/$defs/typedId"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "status": {
+                "$ref": "#/$defs/certainty"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

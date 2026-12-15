@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_OI_Schema.json",
+  "title": "FV Object Inventory (OI.json)",
+  "description": "Draft. Closed inventory of what exists (spec 8.1, 9.2, 10.2). Background is not part of OI (spec 11).",
+  "type": "object",
+  "required": [
+    "entities"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "inventory_lock": {
+      "type": [
+        "boolean",
+        "string"
+      ],
+      "description": "true once the closed inventory is locked; a string may explain why it is not final."
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    },
+    "certainty": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "probable",
+        "unresolved",
+        "rejected",
+        "Confirmed",
+        "Probable",
+        "Unresolved",
+        "Rejected"
+      ],
+      "description": "Spec 12 uncertainty states."
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "canonical_id",
+        "properties",
+        "uncertainty"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "canonical_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "label": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category/name when supported by evidence."
+        },
+        "category_status": {
+          "$ref": "#/$defs/certainty"
+        },
+        "properties": {
+          "type": "object",
+          "description": "Source-grounded properties."
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "anomalies": {
+          "type": "array"
+        },
+        "current_state": {},
+        "behaviour": {},
+        "identity_continuity": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/certainty"
+            },
+            "duplication_flag": {
+              "type": "boolean",
+              "description": "Spec 6.3: raised when one identity appears as multiple simultaneous instances."
+            }
+          }
+        },
+        "uncertainty": {
+          "type": "array",
+          "description": "Explicit uncertainty (spec 12). Empty array means none recorded, not 'certain'."
+        },
+        "candidate_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^CAND-"
+          },
+          "uniqueItems": true,
+          "description": "Optional TIR candidate IDs contributing to this entity's lineage. Multiple candidates may resolve to one canonical entity."
+        },
+        "assertion_evidence": {
+          "type": "array",
+          "description": "Optional assertion-level evidence map. Each assertion_path is a JSON Pointer relative to this entity; references identify TD observation records and/or preserved snapshot records. This records traceability, not semantic proof.",
+          "items": {
+            "type": "object",
+            "required": [
+              "assertion_path",
+              "evidence_kind"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "assertion_path": {
+                "type": "string",
+                "pattern": "^/",
+                "description": "JSON Pointer relative to the entity, e.g. /properties/plumage."
+              },
+              "evidence_kind": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "inference",
+                  "uncertainty",
+                  "instruction"
+                ]
+              },
+              "observation_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^OBS-"
+                },
+                "uniqueItems": true
+              },
+              "snapshot_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^SNAP-"
+                },
+                "uniqueItems": true
+              },
+              "rationale": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "source_entity_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Source packet entity declarations contributing to this merged identity. Original packet-scoped IDs remain unchanged.",
+          "items": {
+            "type": "object",
+            "required": [
+              "packet_id",
+              "canonical_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "packet_id": {
+                "$ref": "#/$defs/typedId"
+              },
+              "canonical_id": {
+                "$ref": "#/$defs/typedId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "component_id"
+          ]
+        },
+        {
+          "required": [
+            "name"
+          ]
+        }
+      ]
+    }
+  }
+}

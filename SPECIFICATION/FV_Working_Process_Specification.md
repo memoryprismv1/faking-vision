@@ -90,7 +90,7 @@ Assembly is not object-identity merge. Assembly may establish the spatial corres
 
 ### Biological grounding: viewpoint-oriented spatial integration
 
-FV's `assemble` operation is grounded in the biological model described by [Making Vision V2](https://www.memoryprism.com/readings/making-vision-v2): vision is viewpoint-oriented. An organism does not acquire a complete place from one all-encompassing view. As it looks in different directions and moves through positions and spaces, it acquires multiple local, viewpoint-dependent representations of portions of the same environment.
+FV's `assemble` operation is grounded in the biological model described by [Making Vision V2](https://www.memoryprism.com/readings/making-vision-v2) (repository copy: [docs/making-vision-v2.md](../docs/making-vision-v2.md)): vision is viewpoint-oriented. An organism does not acquire a complete place from one all-encompassing view. As it looks in different directions and moves through positions and spaces, it acquires multiple local, viewpoint-dependent representations of portions of the same environment.
 
 In this account, a **maplet** is a local spatial representation associated with a particular viewpoint. It is not simply a cropped photograph: it carries local spatial information related to the observer's position and the spatial structure available to the organism. Use *maplet* descriptively for this local representation; do not assume a particular neural implementation from the term alone.
 
@@ -121,6 +121,16 @@ Assembly determines how local spatial representations fit together. It may estab
 
 
 `fv merge` — reconcile independently produced FV packets. Compare packet-scoped object declarations using source evidence, temporal continuity, properties, relationships, and preserved visual evidence before establishing normalized persistent identity. Preserve packet provenance throughout.
+
+### Cross-packet identity continuity and merge lineage
+
+A cross-packet merge MUST preserve each input packet and its packet-scoped entity identifiers. The merged packet records its inputs in TIR `source_packets[]`: source `packet_id`, the source OI `entity_ids[]`, and media identity/hash when available. This is a declared source inventory; it does not replace the original packets or prove their contents. Retain the source packets unchanged and preserve their provenance.
+
+Cross-packet investigations are recorded in TIR `cross_packet_correspondence[]`. Each hypothesis compares two or more explicit `source_entity_refs[]` (a `packet_id` plus that packet's `canonical_id`) and states either `same_instance` or `distinct_instances`. Preserve competing hypotheses, component evidence quality, discriminating searches, observations, and rationale. Similar category, appearance, or naming alone is not identity evidence. Differences in viewpoint, age/state, illumination, occlusion, and media quality must be considered before rejecting continuity.
+
+The merged OI entity MAY carry `source_entity_refs[]` to record which packet-scoped source entities it represents. This is a lineage mapping, not a rewrite of source IDs. A source entity may map to at most one merged OI entity. Multiple source entities may map to one merged OI entity only when every pair is supported by a confirmed `same_instance` hypothesis. A confirmed `distinct_instances` hypothesis prohibits those endpoints from mapping to the same merged OI entity. Unresolved, rejected, or merely strengthened hypotheses do not authorize identity consolidation.
+
+The validator checks source-packet/entity declarations, source references, and consistency between confirmed hypotheses and OI lineage mappings. It does not inspect source media, prove the hypotheses, or validate the contents of unavailable source packets. If source packets are unavailable, structural reference checks are not a semantic substitute for their inspection. Keep unmatched entities separate and preserve unresolved correspondence rather than forcing a merge.
 
 `fv create` — deliberately construct a new FV packet from established FV information or an explicit specification. This includes a reconstruction packet where applicable. Creation must not manufacture unsupported visual facts or convert external knowledge into visual evidence.
 
@@ -311,6 +321,16 @@ Do not commit a correspondence hypothesis as a persistent identity until the ava
 
 Record the evidence used for the identity decision.
 
+### Structured correspondence records
+
+TIR MAY retain structured `correspondence_investigations[]` alongside its richer free-form investigation notes. Each structured investigation identifies the candidate set under examination, may carry an `investigation_status` (`open`, `concluded`, or `inconclusive`), and contains one or more competing hypotheses. The legacy free-text `status` field is retained without reinterpretation. A hypothesis identifies its candidate set, relation (`same_instance`, `distinct_instances`, `component_of`, or `appearance_of`), current status, discriminating component evidence, what was searched for, what was observed, and source observation/snapshot references. Component evidence quality is `high`, `weak`, or `transient`.
+
+Hypotheses remain provisional when proposed, strengthened, weakened, rejected, or unresolved. Only a `confirmed` hypothesis asserts a correspondence conclusion for structural consistency checks. A confirmed `same_instance` hypothesis must not collapse candidates already resolved to different OI canonical identities. A confirmed `distinct_instances` hypothesis must not place candidates under the same OI canonical identity. Contradictory confirmed conclusions for the same candidate pair are invalid. These checks detect contradictions; they do not determine whether the visual evidence warrants confirmation.
+
+Candidate order is significant for directional `component_of` and `appearance_of` relations: the first candidate is the component/appearance and the second is the host entity. For `same_instance` and `distinct_instances`, candidate order has no semantic significance. Correspondence does not itself merge candidates, create an OI entity, or override candidate resolution status. Packet commitment remains a separate evidence-gated decision.
+
+Legacy free-form correspondence investigations remain accepted. Their contents are not upgraded or interpreted as structured hypotheses by the validator.
+
 ## 5.5 Pass 5 — packet commitment
 
 Only after observation and candidate resolution should information be committed to the reconstruction packet. This is distinct from candidate/object promotion, which allocates additional processing effort and does not itself establish a packet fact.
@@ -388,6 +408,14 @@ Component tracking is therefore **perturbation-triggered, not inventory-triggere
 | continuity evidence | Evidence connecting appearances. |
 | duplication flag | Raised when one identity appears to have multiple simultaneous instances. |
 
+## 6.3.2 Temporal identity hypotheses must name their observations
+
+When identity continuity is uncertain, TIR correspondence investigations MAY include `compared_observation_refs[]` at the investigation and hypothesis levels. These are the temporal endpoints being compared, not merely supporting evidence. Each reference MUST resolve to a TD `observation_id`; where an observation carries a `candidate_id`, that candidate MUST belong to the corresponding investigation or hypothesis candidate set.
+
+Use `same_instance` when the observations are hypothesized to show one persistent entity across time, including changes in position, pose, appearance, state, or behaviour. Use `distinct_instances` when evidence supports separate entities, even if their visible properties are similar. Record the continuity cues actually examined where available: position, motion/co-motion, shape, boundary, spatial relationships, occlusion/reappearance, distinctive markings, interaction, and temporal order. Similarity alone is insufficient; a changed property alone is not evidence of a new identity.
+
+A confirmed hypothesis is an identity-resolution claim, not a statement that every property remained constant. Preserve unresolved or competing hypotheses when observations do not discriminate between persistence and lookalikes. A missing observation-to-candidate link limits structural verification; it does not prove or disprove identity.
+
 ## 6.4 Distinguish four temporal events
 
 | **Event** | **Meaning** | **Default interpretation** |
@@ -420,6 +448,54 @@ The observation record is the bridge between raw source and packet. It must pres
 | evidence reference | frame 298 crop / image region |
 
 The analyst must be able to answer: 'What in the source caused this packet field to exist?' If the answer is only 'because that is what the scene normally contains,' the field is not source-grounded.
+
+## 7.0A Structured video observation payload
+
+For video, the observation remains a record within its TD timeline interval. The interval's `observation_id` and temporal bounds identify the observation; an optional `observation` object carries the structured descriptive fields:
+
+- `source_id`: MUST identify the same source declared by `TD.source.source_id`.
+- `region`: MUST include a human-readable `description`. It MAY include an axis-aligned bounding box using `coordinate_space` (`pixels` or `normalized`), `x`, `y`, `width`, and `height`. If any box coordinate is supplied, all four coordinates and the coordinate space are required. Pixel coordinates are measured from the source image's top-left; normalized coordinates use the source extent from 0 to 1. Width and height are positive extents, not bottom-right coordinates.
+- `visual_description`: MUST state the visible structure or event without silently converting interpretation into observation.
+- `candidate_id`: optional typed candidate reference where one exists.
+- `interpretation`: optional interpretation, kept distinct from the visual description.
+- `confidence`: optional `low`, `medium`, `high`, or `unresolved`.
+- `alternatives[]`: optional competing interpretations.
+- `packet_disposition`: optional `unresolved`, `committed`, `not_committed`, `rejected`, or `deferred`.
+- `snapshot_refs[]`: optional references to preserved or analytical snapshot records in the packet manifest.
+
+The interval itself supplies time/frame bounds and `evidence_frames[]`; do not duplicate those values in the observation payload. Evidence frames MUST remain within both the interval and source bounds. When both pixel dimensions and a bounding box are available, the box MUST remain within the source frame. The validator checks these structural relationships; it does not decide whether the description or interpretation is visually correct.
+
+The nested `observation` payload is additive and optional to preserve existing TD packets. A legacy interval with an `observation_id` but no nested payload remains readable and is reported as legacy/unstructured, not treated as invalid. New or materially revised video observations SHOULD use the structured payload. Do not fabricate a region, candidate, or interpretation to satisfy a schema.
+
+## 7.1 Candidate identity and OI lineage
+
+TIR is the authoritative investigation workspace for candidate records. Each candidate has a packet-scoped `candidate_id`; TD observation payloads MAY refer to that candidate with `observation.candidate_id`. When TIR is present, every such TD reference MUST resolve to exactly one TIR candidate. Candidate IDs MUST be unique within TIR.
+
+A candidate is not an OI entity merely because it was generated, inspected, or promoted for additional processing. Processing promotion changes attention allocation only. A candidate may remain unresolved, be rejected, resolve to appearance/component/background structure, or be resolved as an object identity. Only the last case is eligible for an OI lineage link.
+
+When a candidate is resolved as an OI entity, TIR MAY record `resolution_status: resolved` and MUST supply `resolved_entity_id` when it does so. If `resolution_status` is `unresolved`, `rejected`, `non_entity`, or `deferred`, `resolved_entity_id` MUST be absent. The status is optional for legacy compatibility. TIR MAY record `resolved_entity_id` using that entity's `canonical_id`. The OI entity MAY record the corresponding candidate IDs in `candidate_refs[]`. If both directions are supplied, they MUST agree. Multiple candidates MAY resolve to the same OI entity when the investigation supports that lineage (for example, separate observations/components later established as one instance). A candidate MUST NOT resolve to more than one OI canonical identity through this field.
+
+A rejected, unresolved, deferred, appearance-only, component-only, or background candidate MUST NOT receive `resolved_entity_id` as though it were an OI object. Its investigation record and observation links remain available without creating an OI entity. A candidate's free-text `disposition` is explanatory; it is not a substitute for a structured identity link.
+
+The validator checks identifier uniqueness, reference existence, and agreement between optional forward/reverse links. It does not decide whether the visual evidence justifies the identity resolution. Legacy packets without TIR or without candidate lineage links remain structurally assessable; candidate lineage is reported as not assessable or partial rather than inferred.
+
+## 7.1 Assertion-level evidence links
+
+OI MAY carry an additive `assertion_evidence[]` array on an entity. Each entry links one material assertion to its evidence without changing the existing value shape in `properties`, `behaviour`, or other OI fields:
+
+- `assertion_path`: a JSON Pointer relative to the entity, such as `/properties/plumage`.
+- `evidence_kind`: `direct`, `inference`, `uncertainty`, or `instruction`.
+- `observation_refs[]`: zero or more TD `observation_id` values.
+- `snapshot_refs[]`: zero or more preserved snapshot-manifest `snapshot_id` values.
+- `rationale`: optional explanation of the link or inference.
+
+A `direct` or `inference` entry MUST cite at least one observation or snapshot. An `uncertainty` entry MAY cite evidence that exposes the uncertainty, but need not do so when the uncertainty is itself the absence of discriminating evidence. An `instruction` entry MUST NOT cite source observations or snapshots as its basis; project instructions are not source evidence.
+
+For video, each `observation_refs[]` value MUST resolve to an observation record in `TD.json`. The record's `observation_id` identifies the observation; its source, time/frame bounds, region, description and evidence frames provide the source location and observed content. For preserved crops or analytical/source snapshots, `snapshot_refs[]` MUST resolve to `snapshot_id` values in `snapshot/manifest.json`. The original source remains authoritative: a highlighted analytical crop does not replace the preserved source evidence.
+
+The JSON Pointer MUST resolve within the same OI entity. This makes the claim-to-evidence relationship machine-addressable while keeping existing OI assertion values backward-compatible. The reference check establishes only that the declared path and identifiers resolve. It does NOT establish that the cited evidence actually supports the claim; that remains an evidential and semantic review.
+
+This field is additive and optional for legacy packets. Its absence means assertion-level traceability is not declared, not that the packet is invalid. New or revised material assertions SHOULD include an entry. Do not invent an observation record or evidence link merely to make validation pass.
 
 # 8. Packet architecture
 
@@ -500,6 +576,17 @@ TD also owns viewpoint-conditioned temporal observations. Each observation/inter
 TD is not merely video metadata and is not simply a description of the whole video. Because it records state transitions and other temporal differences, questions can be answered from the packet without reconstructing the video. For example: when did a traffic light turn green; did a pedestrian begin crossing before or after the light changed; how long elapsed between two state changes; which event happened first; did two changes overlap; or what changed between two specified times? Such answers are recoverable only to the temporal precision actually recorded in TD.
 
 Example TD diff: 00:14.2→00:14.6, traffic_light_01.color = yellow→green. A query 'When did the light turn green?' can therefore return approximately 00:14.6. If TD does not contain the relevant transition or sufficient timing evidence, the correct answer is that the packet does not contain enough temporal information; OI, MSRM, or general world knowledge must not be used to invent the missing time.
+
+## 8.3.2 Structured temporal property changes
+
+A TD change record MAY represent a property transition structurally using `property_path`, `before`, `after`, and `observation_refs[]`, in addition to the existing identity reference (`id` or legacy `entity_id`) and descriptive fields. `property_path` is an entity-relative JSON Pointer. When it is supplied, both `before` and `after` MUST be present, and at least one TD observation reference MUST support the transition.
+
+The identity reference remains the persistent OI identity across the transition. Do not create a new OI entity merely because a value at a property path changes. The before/after values describe state change; they do not independently establish identity continuity. TIR correspondence hypotheses compare observations when continuity itself is uncertain. Keep the two questions separate:
+
+- **State transition:** what changed on an already tracked identity?
+- **Identity correspondence:** do these observations represent the same entity or distinct entities?
+
+The validator checks identifier and observation references and the presence of the structured transition fields. It does not decide whether the cited visual evidence supports the claimed change or identity.
 
 ## 8.4 PC — project constants
 

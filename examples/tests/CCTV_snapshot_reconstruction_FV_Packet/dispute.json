@@ -1,0 +1,4 @@
+{
+  "status": "none",
+  "note": "Caption contradictions are recorded in TIR.caption_checks; they describe the media's text, not unresolved scene facts, and do not block the packet."
+}

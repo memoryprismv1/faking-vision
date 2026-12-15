@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_TIR_Schema.json",
+  "title": "FV Temporal Investigation Record (TIR.json)",
+  "description": "Draft. Analysis workspace; deliberately open because the spec says TIR may be richer and messier than TD (spec 17.18). Only identity and the commonly queried sections are constrained.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "tir_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "sampling_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pass"
+        ],
+        "properties": {
+          "pass": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "status"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "candidate_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "status": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "resolution_status": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "resolved",
+              "rejected",
+              "non_entity",
+              "deferred"
+            ],
+            "description": "Optional structured outcome of candidate identity resolution. This is distinct from processing-priority promotion."
+          },
+          "resolved_entity_id": {
+            "$ref": "#/$defs/typedId",
+            "description": "Optional OI canonical_id when this candidate has been resolved as, or merged into, that packet entity. Its presence records identity resolution, not processing-priority promotion."
+          }
+        }
+      }
+    },
+    "perturbation_and_allocation": {
+      "type": "object",
+      "properties": {
+        "change_generator_obj_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_yield": {
+          "type": "array"
+        },
+        "incongruity": {
+          "type": "array"
+        }
+      }
+    },
+    "revision_log": {
+      "type": "array"
+    },
+    "correspondence_investigations": {
+      "type": "array",
+      "description": "Structured, provisional investigations of candidate correspondence. Legacy free-form records remain permitted.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "correspondence_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "candidate_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/typedId"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Legacy free-form outcome text; retained for backward compatibility."
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "hypothesis_id",
+                "candidate_refs",
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "hypothesis_id": {
+                  "$ref": "#/$defs/typedId"
+                },
+                "candidate_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/typedId"
+                  },
+                  "minItems": 2,
+                  "uniqueItems": true
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "same_instance",
+                    "distinct_instances",
+                    "component_of",
+                    "appearance_of"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "proposed",
+                    "strengthened",
+                    "weakened",
+                    "rejected",
+                    "unresolved",
+                    "confirmed"
+                  ]
+                },
+                "component_evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "quality": {
+                        "type": "string",
+                        "enum": [
+                          "high",
+                          "weak",
+                          "transient"
+                        ]
+                      },
+                      "observation_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "uniqueItems": true
+                      },
+                      "snapshot_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "uniqueItems": true
+                      }
+                    }
+                  }
+                },
+                "searched_for": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "observed": {
+                  "type": "string"
+                },
+                "observation_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "snapshot_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "rationale": {
+                  "type": "string"
+                },
+                "compared_observation_refs": {
+                  "type": "array",
+                  "minItems": 2,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/typedId"
+                  },
+                  "description": "Explicit temporal endpoints compared by this hypothesis."
+                },
+                "continuity_cues": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "position",
+                      "motion",
+                      "shape",
+                      "boundary",
+                      "spatial_relationship",
+                      "occlusion_reappearance",
+                      "distinctive_marking",
+                      "interaction",
+                      "temporal_order",
+                      "other"
+                    ]
+                  },
+                  "description": "Observed cue classes considered when evaluating temporal identity continuity."
+                }
+              }
+            }
+          },
+          "investigation_status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "concluded",
+              "inconclusive"
+            ]
+          },
+          "compared_observation_refs": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/typedId"
+            },
+            "description": "The temporal observations whose candidate identities are being compared. Distinct from observation_refs, which cite supporting evidence."
+          }
+        }
+      }
+    },
+    "source_packets": {
+      "type": "array",
+      "description": "Explicit source-packet inventory for a cross-packet merge. This is a declared reference manifest, not a substitute for retaining the source packets.",
+      "items": {
+        "type": "object",
+        "required": [
+          "packet_id",
+          "entity_ids"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "packet_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "media_id": {
+            "type": "string"
+          },
+          "media_sha256": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          },
+          "entity_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/typedId"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "cross_packet_correspondence": {
+      "type": "array",
+      "description": "Cross-packet identity investigations; only confirmed hypotheses constrain merged OI source-entity mappings.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "correspondence_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "source_entity_refs": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": [
+                "packet_id",
+                "canonical_id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "packet_id": {
+                  "$ref": "#/$defs/typedId"
+                },
+                "canonical_id": {
+                  "$ref": "#/$defs/typedId"
+                }
+              }
+            }
+          },
+          "investigation_status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "concluded",
+              "inconclusive"
+            ]
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "hypothesis_id",
+                "source_entity_refs",
+                "relation",
+                "status"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "hypothesis_id": {
+                  "$ref": "#/$defs/typedId"
+                },
+                "source_entity_refs": {
+                  "type": "array",
+                  "minItems": 2,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "packet_id",
+                      "canonical_id"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "packet_id": {
+                        "$ref": "#/$defs/typedId"
+                      },
+                      "canonical_id": {
+                        "$ref": "#/$defs/typedId"
+                      }
+                    }
+                  }
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "same_instance",
+                    "distinct_instances"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "proposed",
+                    "strengthened",
+                    "weakened",
+                    "rejected",
+                    "unresolved",
+                    "confirmed"
+                  ]
+                },
+                "component_evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "quality": {
+                        "type": "string",
+                        "enum": [
+                          "high",
+                          "weak",
+                          "transient"
+                        ]
+                      },
+                      "source_packet_id": {
+                        "$ref": "#/$defs/typedId"
+                      },
+                      "source_observation_ref": {
+                        "type": "string"
+                      },
+                      "source_snapshot_ref": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "searched_for": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "observed": {
+                  "type": "string"
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    }
+  }
+}
