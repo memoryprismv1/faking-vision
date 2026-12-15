@@ -6,8 +6,10 @@ This module measures image regions only. It does not identify objects, infer ide
 or decide whether regions across frames belong to the same entity.
 """
 import argparse
+import hashlib
 from collections import deque
 import json
+import re
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
@@ -128,12 +130,26 @@ def probe_image(path, *, max_side=DEFAULT_MAX_SIDE, colour_bins=DEFAULT_COLOUR_B
     total_regions = len(regions)
     selected = regions[:max_regions]
     width, height = image.size
+    original_width, original_height = original_dimensions
+    scale_x = original_width / width
+    scale_y = original_height / height
 
     for index, region in enumerate(selected, start=1):
+        x1, y1, x2, y2 = region["bbox"]
+        source_bbox = [
+            max(0, int(round(x1 * scale_x))),
+            max(0, int(round(y1 * scale_y))),
+            min(original_width, int(round(x2 * scale_x))),
+            min(original_height, int(round(y2 * scale_y))),
+        ]
+        region["working_bbox"] = region["bbox"]
+        region["source_bbox"] = source_bbox
         region["region_id"] = f"REGION-{index:03d}"
         region["area_ratio"] = round(region["pixel_count"] / (width * height), 6)
 
+    source_hash = hashlib.sha256(Path(path).read_bytes()).hexdigest()
     return {
+        "source_sha256": source_hash,
         "source": str(path),
         "original_dimensions": list(original_dimensions),
         "working_dimensions": [width, height],
@@ -156,6 +172,60 @@ def probe_image(path, *, max_side=DEFAULT_MAX_SIDE, colour_bins=DEFAULT_COLOUR_B
         ],
     }
 
+
+def build_td_intervals(result, source_id, frame_index):
+    """Convert measured regions into uncommitted, source-located TD observations.
+
+    The caller supplies the source ID declared by TD.source.source_id and the
+    zero-based source frame index. Each observation spans [frame, frame + 1),
+    while evidence_frames retains the actual zero-based frame number.
+    """
+    if not isinstance(source_id, str) or not re.fullmatch(
+        r"^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$", source_id
+    ):
+        raise ValueError("source_id must be a valid typed FV ID")
+    if isinstance(frame_index, bool) or not isinstance(frame_index, int) or frame_index < 0:
+        raise ValueError("frame_index must be a non-negative integer")
+
+    original_width, original_height = result["original_dimensions"]
+    intervals = []
+    for region in result["regions"]:
+        x1, y1, x2, y2 = region["source_bbox"]
+        if x2 <= x1 or y2 <= y1:
+            continue
+        identity_material = (
+            f"{result['source_sha256']}:{frame_index}:"
+            f"{x1}:{y1}:{x2}:{y2}"
+        )
+        observation_hash = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:16]
+        mean_rgb = region["mean_rgb"]
+        description = (
+            f"Connected colour region; mean RGB {mean_rgb}; "
+            f"bounding extent {x2 - x1} by {y2 - y1} source pixels."
+        )
+        intervals.append({
+            "observation_id": f"OBS-{observation_hash}",
+            "start_frame": frame_index,
+            "end_frame": frame_index + 1,
+            "evidence_frames": [frame_index],
+            "observation": {
+                "source_id": source_id,
+                "region": {
+                    "description": description,
+                    "coordinate_space": "pixels",
+                    "x": x1,
+                    "y": y1,
+                    "width": x2 - x1,
+                    "height": y2 - y1,
+                },
+                "visual_description": description,
+                "confidence": "unresolved",
+                "packet_disposition": "not_committed",
+            },
+        })
+    return intervals
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Measure label-free connected colour regions directly from a source image."
@@ -165,7 +235,11 @@ def main(argv=None):
     parser.add_argument("--colour-bins", type=int, default=DEFAULT_COLOUR_BINS)
     parser.add_argument("--min-region-pixels", type=int, default=DEFAULT_MIN_REGION_PIXELS)
     parser.add_argument("--max-regions", type=int, default=DEFAULT_MAX_REGIONS)
+    parser.add_argument("--td-source-id", help="TD.source.source_id for machine-readable video observations")
+    parser.add_argument("--frame-index", type=int, help="zero-based source frame index; required with --td-source-id")
     args = parser.parse_args(argv)
+    if (args.td_source_id is None) != (args.frame_index is None):
+        parser.error("--td-source-id and --frame-index must be supplied together")
     try:
         result = probe_image(
             args.image,
@@ -174,6 +248,8 @@ def main(argv=None):
             min_region_pixels=args.min_region_pixels,
             max_regions=args.max_regions,
         )
+        if args.td_source_id is not None:
+            result["td_timeline_intervals"] = build_td_intervals(result, args.td_source_id, args.frame_index)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
