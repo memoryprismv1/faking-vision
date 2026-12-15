@@ -212,6 +212,35 @@
                 },
                 "rationale": {
                   "type": "string"
+                },
+                "compared_observation_refs": {
+                  "type": "array",
+                  "minItems": 2,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/typedId"
+                  },
+                  "description": "Explicit temporal endpoints compared by this hypothesis."
+                },
+                "continuity_cues": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "position",
+                      "motion",
+                      "shape",
+                      "boundary",
+                      "spatial_relationship",
+                      "occlusion_reappearance",
+                      "distinctive_marking",
+                      "interaction",
+                      "temporal_order",
+                      "other"
+                    ]
+                  },
+                  "description": "Observed cue classes considered when evaluating temporal identity continuity."
                 }
               }
             }
@@ -223,6 +252,15 @@
               "concluded",
               "inconclusive"
             ]
+          },
+          "compared_observation_refs": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/typedId"
+            },
+            "description": "The temporal observations whose candidate identities are being compared. Distinct from observation_refs, which cite supporting evidence."
           }
         }
       }
