@@ -57,6 +57,12 @@ The core regression suite now builds a complete temporary video packet from dete
 
 The test asserts that the CLI produces a standalone report, all relevant integrity checks are reported, and the compilation gate is eligible. It then tampers with one preserved snapshot and verifies that the hash check fails. This is an end-to-end **packet and validator** exercise, not a test that FV can independently perceive the PNGs or prove that the authored identity hypotheses are visually correct. That semantic step still requires an independent visual analysis of the source sequence.
 
+### Independent source-frame probe
+
+A second regression reads the preserved PNG frames directly, without loading OI, TD or TIR, and independently extracts coloured connected components, their centres, and the offset of a distinctive white mark. It checks the observed sequence (one red object, no visible object during occlusion, one blue reappearance with the same local mark geometry, then two co-present objects) before loading the packet and comparing those observations with the authored temporal and identity claims.
+
+This is a deliberately narrow, deterministic pixel-level probe for the synthetic fixture—not a general FV vision model, not a learned recogniser, and not proof that a real-world marking establishes physical identity. Its purpose is to catch packet claims that contradict independently measured source pixels and to make the source/packet boundary executable in regression tests.
+
 This is not a complete implementation of `fv validate`, does not establish visual truth, and does not perform an independent audit. A schema/structural failure—especially on a legacy packet—is not by itself proof of FV semantic invalidity. The validator never edits or upgrades packets. Unit tests: `TOOLS/test_fv_core_packet_schemas.py`; CI runs them on Python 3.11, 3.12 and 3.13 and validates the Duckling video example.
 
 ## Test against repository examples (2026-11-26)
