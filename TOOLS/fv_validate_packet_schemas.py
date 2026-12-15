@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FV packet schema and bounded cross-file structural validator; never edits packets."""
 from __future__ import annotations
-import argparse, hashlib, json, re, sys
+import argparse, hashlib, json, math, re, sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
@@ -28,10 +28,32 @@ def load_validators():
 
 def parse_time(value: Any) -> float | None:
     if isinstance(value, bool): return None
-    if isinstance(value, (int, float)): return float(value)
+    if isinstance(value, (int, float)):
+        result = float(value)
+        return result if math.isfinite(result) else None
     if not isinstance(value, str) or not TIME_CODE.fullmatch(value): return None
     parts = [float(part) for part in value.split(":")]
-    return parts[0] * 60 + parts[1] if len(parts) == 2 else parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if len(parts) == 2:
+        if parts[1] >= 60: return None
+        result = parts[0] * 60 + parts[1]
+    else:
+        if parts[1] >= 60 or parts[2] >= 60: return None
+        result = parts[0] * 3600 + parts[1] * 60 + parts[2]
+    return result if math.isfinite(result) else None
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key: " + key)
+        result[key] = value
+    return result
+
+def _reject_constant(value):
+    raise ValueError("non-standard JSON numeric constant: " + value)
+
+def _as_list(value):
+    return value if isinstance(value, list) else []
 
 def _load(packet):
     docs, files = {}, []
@@ -40,8 +62,8 @@ def _load(packet):
         if not path.exists():
             files.append({"file": name, "result": "absent", "errors": [], "error_count": 0})
             continue
-        try: data = json.loads(path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+        try: data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+        except (ValueError, UnicodeDecodeError, OSError) as exc:
             files.append({"file": name, "result": "FAIL", "errors": [f"cannot read valid UTF-8 JSON: {exc}"], "error_count": 1})
             continue
         docs[name] = data
@@ -90,12 +112,12 @@ def check_packet(packet: Path, validators=None, require_td=False):
     msrm = docs.get("MSRM.json")
     scene_ids = set()
     if isinstance(msrm, dict):
-        for si, scene in enumerate(msrm.get("scenes", [])):
+        for si, scene in enumerate(_as_list(msrm.get("scenes"))):
             if not isinstance(scene, dict): continue
             if isinstance(scene.get("scene_id"), str): scene_ids.add(scene["scene_id"])
-            for ei, entity in enumerate(scene.get("entities", [])):
+            for ei, entity in enumerate(_as_list(scene.get("entities"))):
                 if isinstance(entity, dict): ref_check(entity.get("id"), f"MSRM.scenes[{si}].entities[{ei}]")
-            for ri, rel in enumerate(scene.get("relationships", [])):
+            for ri, rel in enumerate(_as_list(scene.get("relationships"))):
                 if isinstance(rel, dict):
                     ref_check(rel.get("subject"), f"MSRM.scenes[{si}].relationships[{ri}].subject")
                     ref_check(rel.get("object"), f"MSRM.scenes[{si}].relationships[{ri}].object")
@@ -117,25 +139,27 @@ def check_packet(packet: Path, validators=None, require_td=False):
             if interval.get("scene_id") and scene_ids and interval["scene_id"] not in scene_ids:
                 errors.append(f"TD.timeline[{i}].scene_id references unknown MSRM scene {interval['scene_id']}")
             for field in ("visible", "off_screen", "occluded"):
-                for value in interval.get(field, []): ref_check(value, f"TD.timeline[{i}].{field}")
+                for value in _as_list(interval.get(field)): ref_check(value, f"TD.timeline[{i}].{field}")
             state = interval.get("state")
             if isinstance(state, dict):
                 for value in state:
                     if value != "scene": ref_check(value, f"TD.timeline[{i}].state")
-            for ci, change in enumerate(interval.get("changes", [])):
+            for ci, change in enumerate(_as_list(interval.get("changes"))):
                 if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.timeline[{i}].changes[{ci}]")
             if "start_frame" in interval and "end_frame" in interval:
-                for frame in interval.get("evidence_frames", []):
-                    if isinstance(frame, int) and not isinstance(frame, bool) and not interval["start_frame"] <= frame <= interval["end_frame"]:
-                        errors.append(f"TD.timeline[{i}].evidence_frames contains frame {frame} outside [{interval['start_frame']}, {interval['end_frame']}]")
-        for ci, change in enumerate(td.get("changes", [])):
+                first, last = interval["start_frame"], interval["end_frame"]
+                if isinstance(first, int) and not isinstance(first, bool) and isinstance(last, int) and not isinstance(last, bool):
+                    for frame in _as_list(interval.get("evidence_frames")):
+                        if isinstance(frame, int) and not isinstance(frame, bool) and not first <= frame <= last:
+                            errors.append(f"TD.timeline[{i}].evidence_frames contains frame {frame} outside [{first}, {last}]")
+        for ci, change in enumerate(_as_list(td.get("changes"))):
             if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.changes[{ci}]")
 
     # Manifest paths must stay inside the packet; files and declared hashes must resolve.
     manifest = docs.get("snapshot/manifest.json")
     if isinstance(manifest, dict) and isinstance(manifest.get("snapshots"), list):
         seen_ids, seen_paths = set(), set()
-        for i, record in enumerate(manifest["snapshots"]):
+        for i, record in enumerate(_as_list(manifest.get("snapshots"))):
             if not isinstance(record, dict): continue
             sid, rel = record.get("snapshot_id"), record.get("path", record.get("file"))
             if sid and sid in seen_ids: errors.append(f"snapshot manifest repeats snapshot_id {sid}")
