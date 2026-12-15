@@ -220,7 +220,7 @@ def write_report(reports, destination: Path, packets: list[Path]) -> Path:
             continue
         raise ValueError(f"report destination must be outside the packet directory: {packet_root}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(reports, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")
     return target
 
 
