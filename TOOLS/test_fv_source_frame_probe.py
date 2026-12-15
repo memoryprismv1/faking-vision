@@ -1,10 +1,13 @@
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from TOOLS.fv_source_frame_probe import probe_image
+from TOOLS.fv_source_frame_probe import main, probe_image
 
 
 class SourceFrameProbeTests(unittest.TestCase):
@@ -109,6 +112,18 @@ class SourceFrameProbeTests(unittest.TestCase):
         self.assertEqual(first_region["centroid"], [20.0, 30.0])
         self.assertEqual(second_region["centroid"], [110.0, 60.0])
         self.assertNotEqual(first_region["bbox"], second_region["bbox"])
+
+    def test_cli_emits_machine_readable_source_measurements(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cli-input.png"
+            self._make_unfamiliar_scene(path)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                exit_code = main([str(path), "--min-region-pixels", "20"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["source"], str(path))
+        self.assertIn("regions", result)
 
 
 if __name__ == "__main__":
