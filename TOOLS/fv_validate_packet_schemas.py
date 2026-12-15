@@ -166,6 +166,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
     observation_record_legacy_count = 0
     observation_record_errors = []
     observation_snapshot_refs = []
+    observation_candidate_refs = []
     seen_observation_ids = set()
     if isinstance(td, dict) and isinstance(td.get("timeline"), list):
         previous = {}
@@ -215,6 +216,9 @@ def check_packet(packet: Path, validators=None, require_td=False):
                                 message = f"{obs_where}.region bounding box exceeds {region.get('coordinate_space')} source bounds"
                                 errors.append(message)
                                 observation_record_errors.append(message)
+                    candidate_ref = observation.get("candidate_id")
+                    if isinstance(candidate_ref, str):
+                        observation_candidate_refs.append((candidate_ref, f"{obs_where}.candidate_id"))
                     for snapshot_ref in _as_list(observation.get("snapshot_refs")):
                         if isinstance(snapshot_ref, str):
                             observation_snapshot_refs.append((snapshot_ref, f"{obs_where}.snapshot_refs"))
@@ -380,6 +384,73 @@ def check_packet(packet: Path, validators=None, require_td=False):
                         errors.append(message)
                         assertion_evidence_errors.append(message)
 
+    # Candidate lineage is optional and additive. TIR owns candidate records;
+    # TD observations and OI entities may link to those records/identities.
+    tir = docs.get("TIR.json")
+    candidate_ids = set()
+    candidate_lineage_errors = []
+    candidate_lineage_reference_count = 0
+    candidate_lineage_unverifiable_count = 0
+    if isinstance(tir, dict) and isinstance(tir.get("candidates"), list):
+        for ci, candidate in enumerate(tir["candidates"]):
+            if not isinstance(candidate, dict): continue
+            candidate_id = candidate.get("candidate_id")
+            if isinstance(candidate_id, str):
+                if candidate_id in candidate_ids:
+                    message = f"TIR.candidates[{ci}] repeats candidate_id {candidate_id}"
+                    errors.append(message)
+                    candidate_lineage_errors.append(message)
+                candidate_ids.add(candidate_id)
+    for candidate_ref, where in observation_candidate_refs:
+        if isinstance(tir, dict):
+            candidate_lineage_reference_count += 1
+            if candidate_ref not in candidate_ids:
+                message = f"{where} references unknown TIR candidate_id {candidate_ref}"
+                errors.append(message)
+                candidate_lineage_errors.append(message)
+        else:
+            candidate_lineage_unverifiable_count += 1
+    if isinstance(tir, dict):
+        for ci, candidate in enumerate(_as_list(tir.get("candidates"))):
+            if not isinstance(candidate, dict): continue
+            resolved_id = candidate.get("resolved_entity_id")
+            if isinstance(resolved_id, str):
+                candidate_lineage_reference_count += 1
+                if resolved_id not in object_ids:
+                    message = f"TIR.candidates[{ci}].resolved_entity_id references unknown OI canonical_id {resolved_id}"
+                    errors.append(message)
+                    candidate_lineage_errors.append(message)
+    if isinstance(oi, dict):
+        for ei, entity in enumerate(_as_list(oi.get("entities"))):
+            if not isinstance(entity, dict): continue
+            entity_id = entity.get("canonical_id")
+            for candidate_ref in _as_list(entity.get("candidate_refs")):
+                if not isinstance(candidate_ref, str): continue
+                if isinstance(tir, dict):
+                    candidate_lineage_reference_count += 1
+                    if candidate_ref not in candidate_ids:
+                        message = f"OI.entities[{ei}].candidate_refs references unknown TIR candidate_id {candidate_ref}"
+                        errors.append(message)
+                        candidate_lineage_errors.append(message)
+                    else:
+                        linked = next((c for c in _as_list(tir.get("candidates")) if isinstance(c, dict) and c.get("candidate_id") == candidate_ref), None)
+                        if isinstance(linked, dict) and linked.get("resolved_entity_id") not in (None, entity_id):
+                            message = f"OI.entities[{ei}].candidate_refs entry {candidate_ref} conflicts with TIR resolved_entity_id {linked.get('resolved_entity_id')}"
+                            errors.append(message)
+                            candidate_lineage_errors.append(message)
+                else:
+                    candidate_lineage_unverifiable_count += 1
+    candidate_lineage_integrity = (
+        "FAIL" if candidate_lineage_errors else
+        "PARTIAL" if candidate_lineage_unverifiable_count else
+        "CHECKED" if candidate_lineage_reference_count else
+        "NOT_ASSESSABLE"
+    )
+    if candidate_lineage_integrity == "NOT_ASSESSABLE":
+        warnings.append("No resolvable TIR candidate-to-observation/OI lineage links were available")
+    if candidate_lineage_unverifiable_count:
+        warnings.append(f"{candidate_lineage_unverifiable_count} candidate lineage reference(s) could not be checked because TIR.json was absent")
+
     provenance = docs.get("packet_provenance.json")
     is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
     if (require_td or is_video) and "TD.json" not in docs:
@@ -438,6 +509,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "evidence_reference_integrity": evidence_reference_integrity,
         "assertion_evidence_integrity": assertion_evidence_integrity,
         "observation_record_integrity": observation_record_integrity,
+        "candidate_lineage_integrity": candidate_lineage_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
@@ -445,6 +517,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "inventory_closure": inventory_closure,
             "assertion_evidence_integrity": assertion_evidence_integrity,
             "observation_record_integrity": observation_record_integrity,
+            "candidate_lineage_integrity": candidate_lineage_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
