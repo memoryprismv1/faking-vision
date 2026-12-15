@@ -180,6 +180,77 @@ class CrossFileTests(unittest.TestCase):
             self.assertTrue(any("source_id does not match" in e for e in report["errors"]))
             self.assertTrue(any("bounding box exceeds" in e for e in report["errors"]))
 
+    def test_candidate_lineage_links_observation_to_oi_entity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            candidate_id="CAND-test"
+            entity_id="PKT-test-OBJ-a1"
+            tir={"packet_id":"PKT-test","candidates":[
+                {"candidate_id":candidate_id,"status":"confirmed","resolved_entity_id":entity_id}
+            ]}
+            (root/"TIR.json").write_text(json.dumps(tir))
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"][0]["candidate_refs"]=[candidate_id]
+            (root/"OI.json").write_text(json.dumps(oi))
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["observation_id"]="OBS-test"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"central form"},
+                "visual_description":"bounded form","candidate_id":candidate_id
+            }
+            td["source"]={"source_id":"SRC-test"}
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["candidate_lineage_integrity"], "CHECKED")
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
+    def test_candidate_lineage_rejects_dangling_candidate_and_entity_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            (root/"TIR.json").write_text(json.dumps({"candidates":[
+                {"candidate_id":"CAND-test","status":"unresolved","resolved_entity_id":"PKT-test-OBJ-missing"}
+            ]}))
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["observation_id"]="OBS-test"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"region"},
+                "visual_description":"form","candidate_id":"CAND-missing"
+            }
+            td["source"]={"source_id":"SRC-test"}
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["candidate_lineage_integrity"], "FAIL")
+            self.assertTrue(any("unknown TIR candidate_id" in e for e in report["errors"]))
+            self.assertTrue(any("unknown OI canonical_id" in e for e in report["errors"]))
+
+    def test_candidate_lineage_rejects_conflicting_reverse_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            (root/"TIR.json").write_text(json.dumps({"candidates":[
+                {"candidate_id":"CAND-test","status":"confirmed","resolved_entity_id":"PKT-test-OBJ-other"}
+            ]}))
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"][0]["candidate_refs"]=["CAND-test"]
+            (root/"OI.json").write_text(json.dumps(oi))
+            report=check_packet(root)
+            self.assertEqual(report["candidate_lineage_integrity"], "FAIL")
+            self.assertTrue(any("conflicts with TIR resolved_entity_id" in e for e in report["errors"]))
+
+    def test_candidate_lineage_without_tir_remains_assessable_as_partial(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["observation_id"]="OBS-test"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"region"},
+                "visual_description":"form","candidate_id":"CAND-legacy"
+            }
+            td["source"]={"source_id":"SRC-test"}
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["candidate_lineage_integrity"], "PARTIAL")
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
     def test_assertion_evidence_resolves_observation_and_snapshot_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
