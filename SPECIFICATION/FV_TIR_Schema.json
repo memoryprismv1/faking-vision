@@ -50,7 +50,13 @@
           },
           "resolution_status": {
             "type": "string",
-            "enum": ["unresolved", "resolved", "rejected", "non_entity", "deferred"],
+            "enum": [
+              "unresolved",
+              "resolved",
+              "rejected",
+              "non_entity",
+              "deferred"
+            ],
             "description": "Optional structured outcome of candidate identity resolution. This is distinct from processing-priority promotion."
           },
           "resolved_entity_id": {
@@ -79,6 +85,143 @@
     },
     "revision_log": {
       "type": "array"
+    },
+    "correspondence_investigations": {
+      "type": "array",
+      "description": "Structured, provisional investigations of candidate correspondence. Legacy free-form records remain permitted.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "correspondence_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "candidate_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/typedId"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "concluded",
+              "inconclusive"
+            ]
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "hypothesis_id",
+                "candidate_refs",
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "hypothesis_id": {
+                  "$ref": "#/$defs/typedId"
+                },
+                "candidate_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/typedId"
+                  },
+                  "minItems": 2,
+                  "uniqueItems": true
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "same_instance",
+                    "distinct_instances",
+                    "component_of",
+                    "appearance_of"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "proposed",
+                    "strengthened",
+                    "weakened",
+                    "rejected",
+                    "unresolved",
+                    "confirmed"
+                  ]
+                },
+                "component_evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "quality": {
+                        "type": "string",
+                        "enum": [
+                          "high",
+                          "weak",
+                          "transient"
+                        ]
+                      },
+                      "observation_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "uniqueItems": true
+                      },
+                      "snapshot_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "uniqueItems": true
+                      }
+                    }
+                  }
+                },
+                "searched_for": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "observed": {
+                  "type": "string"
+                },
+                "observation_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "snapshot_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
