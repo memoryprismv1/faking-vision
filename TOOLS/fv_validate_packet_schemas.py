@@ -380,6 +380,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
+            "assertion_evidence_integrity": assertion_evidence_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
