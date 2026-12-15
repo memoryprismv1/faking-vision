@@ -236,6 +236,9 @@ class CrossFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
             tir=self._add_correspondence_fixture(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"].append({"canonical_id":"PKT-test-OBJ-b2","properties":{},"uncertainty":[]})
+            (root/"OI.json").write_text(json.dumps(oi), encoding="utf-8")
             tir["candidates"][0]["resolved_entity_id"]="PKT-test-OBJ-a1"
             tir["candidates"][1]["resolved_entity_id"]="PKT-test-OBJ-b2"
             tir["candidates"][0]["resolution_status"]="resolved"
@@ -245,6 +248,24 @@ class CrossFileTests(unittest.TestCase):
             report=check_packet(root)
             self.assertEqual(report["correspondence_integrity"], "FAIL")
             self.assertTrue(any("different OI identities" in e for e in report["errors"]))
+
+    def test_transitive_same_instance_chain_cannot_conflict_with_distinct_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_correspondence_fixture(root)
+            tir["correspondence_investigations"][0]["hypotheses"][0]["status"]="confirmed"
+            tir["correspondence_investigations"].extend([
+                {"correspondence_id":"CORR-bc","candidate_refs":["CAND-b","CAND-c"],
+                 "hypotheses":[{"hypothesis_id":"HYP-bc","candidate_refs":["CAND-b","CAND-c"],
+                    "relation":"same_instance","status":"confirmed"}]},
+                {"correspondence_id":"CORR-ac","candidate_refs":["CAND-a","CAND-c"],
+                 "hypotheses":[{"hypothesis_id":"HYP-ac","candidate_refs":["CAND-a","CAND-c"],
+                    "relation":"distinct_instances","status":"confirmed"}]}
+            ])
+            (root/"TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "FAIL")
+            self.assertTrue(any("transitive confirmed same_instance" in e for e in report["errors"]))
 
     def test_legacy_correspondence_notes_remain_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
