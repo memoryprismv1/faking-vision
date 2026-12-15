@@ -1,0 +1,68 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from TOOLS.fv_source_frame_probe import probe_image
+
+
+class SourceFrameProbeTests(unittest.TestCase):
+    def _make_unfamiliar_scene(self, path, image_format="PNG"):
+        image = Image.new("RGB", (128, 96), (184, 177, 163))
+        draw = ImageDraw.Draw(image)
+        # Deliberately use colours and arrangements unrelated to the temporal fixture.
+        draw.rectangle((12, 14, 42, 54), fill=(42, 156, 119))
+        draw.ellipse((76, 18, 111, 53), fill=(146, 75, 173))
+        draw.rectangle((18, 69, 31, 82), fill=(42, 156, 119))
+        image.save(path, format=image_format, quality=95)
+
+    def test_discovers_unlabelled_regions_in_an_unfamiliar_palette(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "unfamiliar.png"
+            self._make_unfamiliar_scene(path)
+            result = probe_image(path, min_region_pixels=20)
+
+        self.assertEqual(result["original_dimensions"], [128, 96])
+        self.assertEqual(result["working_dimensions"], [128, 96])
+        self.assertGreaterEqual(result["region_count"], 4)
+        self.assertEqual(result["method"]["type"], "connected_colour_regions")
+        self.assertTrue(all("region_id" in region for region in result["regions"]))
+        self.assertTrue(all("bbox" in region and "centroid" in region for region in result["regions"]))
+        self.assertTrue(all("mean_rgb" in region for region in result["regions"]))
+        self.assertFalse(any("object_label" in region for region in result["regions"]))
+
+        # The two disconnected green areas remain separate measured regions.
+        green_regions = [
+            region for region in result["regions"]
+            if region["mean_rgb"][1] > 120 and region["mean_rgb"][0] < 80
+        ]
+        self.assertEqual(len(green_regions), 2)
+
+    def test_reads_jpeg_and_reports_downscaling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "large.jpg"
+            image = Image.new("RGB", (800, 400), (90, 100, 110))
+            ImageDraw.Draw(image).rectangle((100, 80, 300, 280), fill=(210, 170, 60))
+            image.save(path, quality=98)
+            result = probe_image(path, max_side=200, min_region_pixels=8)
+
+        self.assertEqual(result["original_dimensions"], [800, 400])
+        self.assertEqual(result["working_dimensions"], [200, 100])
+        self.assertTrue(result["downscaled"])
+        self.assertGreaterEqual(result["region_count"], 2)
+
+    def test_rejects_invalid_image_and_invalid_parameters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "not-an-image.txt"
+            path.write_text("not an image", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                probe_image(path)
+        with self.assertRaises(ValueError):
+            probe_image(path, colour_bins=0)
+        with self.assertRaises(ValueError):
+            probe_image(path, min_region_pixels=0)
+
+
+if __name__ == "__main__":
+    unittest.main()
