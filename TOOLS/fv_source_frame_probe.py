@@ -1,9 +1,13 @@
 """Source-first, label-free visual region proposals for FV experiments.
 
+Run: python TOOLS/fv_source_frame_probe.py IMAGE [--max-side 512]
+
 This module measures image regions only. It does not identify objects, infer identity,
 or decide whether regions across frames belong to the same entity.
 """
+import argparse
 from collections import deque
+import json
 from pathlib import Path
 
 from PIL import Image, UnidentifiedImageError
@@ -151,3 +155,30 @@ def probe_image(path, *, max_side=DEFAULT_MAX_SIDE, colour_bins=DEFAULT_COLOUR_B
             "Small details may be omitted by the minimum-area threshold or downscaling.",
         ],
     }
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Measure label-free connected colour regions directly from a source image."
+    )
+    parser.add_argument("image", help="source image path (PNG, JPEG, or another Pillow-supported format)")
+    parser.add_argument("--max-side", type=int, default=DEFAULT_MAX_SIDE)
+    parser.add_argument("--colour-bins", type=int, default=DEFAULT_COLOUR_BINS)
+    parser.add_argument("--min-region-pixels", type=int, default=DEFAULT_MIN_REGION_PIXELS)
+    parser.add_argument("--max-regions", type=int, default=DEFAULT_MAX_REGIONS)
+    args = parser.parse_args(argv)
+    try:
+        result = probe_image(
+            args.image,
+            max_side=args.max_side,
+            colour_bins=args.colour_bins,
+            min_region_pixels=args.min_region_pixels,
+            max_regions=args.max_regions,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
