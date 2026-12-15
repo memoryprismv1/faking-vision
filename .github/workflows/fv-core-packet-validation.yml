@@ -7,6 +7,8 @@ on:
       - "SPECIFICATION/FV_*_Schema.json"
       - "SPECIFICATION/FV_Core_Packet_Schemas.md"
       - "TOOLS/fv_validate_packet_schemas.py"
+      - "TOOLS/fv_source_frame_probe.py"
+      - "TOOLS/test_fv_source_frame_probe.py"
       - "TOOLS/test_fv_core_packet_schemas.py"
       - "TOOLS/requirements.txt"
       - "examples/videos/Duckling_preening_81313/**"
@@ -43,5 +45,7 @@ jobs:
           python -m pip install -r TOOLS/requirements.txt
       - name: Run regression tests
         run: python -m unittest TOOLS.test_fv_core_packet_schemas -v
+      - name: Run source-frame probe tests
+        run: python -m unittest TOOLS.test_fv_source_frame_probe -v
       - name: Validate video example
         run: python TOOLS/fv_validate_packet_schemas.py examples/videos/Duckling_preening_81313 --video
