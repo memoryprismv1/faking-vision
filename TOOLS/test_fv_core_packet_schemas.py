@@ -127,6 +127,53 @@ class CrossFileTests(unittest.TestCase):
             report=check_packet(root)
             self.assertEqual(report["evidence_reference_integrity"]["per_assertion_traceability"], "NOT_ASSESSABLE")
 
+    def test_duckling_legacy_observations_remain_accepted(self):
+        report = check_packet(DUCKLING, require_td=True)
+        self.assertEqual(report["result"], "PASS", report["errors"])
+        self.assertEqual(report["observation_record_integrity"], "NOT_ASSESSABLE")
+
+    def test_structured_observation_record_checks_source_and_region(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test","frame_count":25,"duration_s":1,
+                          "dimensions":"1920x1080"}
+            td["timeline"][0]["observation_id"]="OBS-test"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test",
+                "region":{"description":"central object","coordinate_space":"pixels",
+                          "x":100,"y":120,"width":300,"height":200},
+                "visual_description":"elongated bounded form",
+                "candidate_id":"CAND-test",
+                "interpretation":"possible branch",
+                "confidence":"medium",
+                "alternatives":["shadow"],
+                "packet_disposition":"unresolved"
+            }
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["observation_record_integrity"], "CHECKED")
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
+    def test_structured_observation_rejects_wrong_source_and_out_of_bounds_region(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-actual","frame_count":25,"duration_s":1,
+                          "dimensions":"1920x1080"}
+            td["timeline"][0]["observation_id"]="OBS-test"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-other",
+                "region":{"description":"outside frame","coordinate_space":"pixels",
+                          "x":1900,"y":100,"width":100,"height":100},
+                "visual_description":"uncertain form"
+            }
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["observation_record_integrity"], "FAIL")
+            self.assertTrue(any("source_id does not match" in e for e in report["errors"]))
+            self.assertTrue(any("bounding box exceeds" in e for e in report["errors"]))
+
     def test_assertion_evidence_resolves_observation_and_snapshot_references(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
