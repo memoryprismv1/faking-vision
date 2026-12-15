@@ -125,7 +125,7 @@ class CrossFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
             report=check_packet(root)
-            self.assertEqual(report["evidence_reference_integrity"]["per_assertion_traceability"], "NOT_ASSESSED")
+            self.assertEqual(report["evidence_reference_integrity"]["per_assertion_traceability"], "NOT_ASSESSABLE")
 
     def test_assertion_evidence_resolves_observation_and_snapshot_references(self):
         with tempfile.TemporaryDirectory() as tmp:
