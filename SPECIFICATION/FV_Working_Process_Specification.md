@@ -421,6 +421,24 @@ The observation record is the bridge between raw source and packet. It must pres
 
 The analyst must be able to answer: 'What in the source caused this packet field to exist?' If the answer is only 'because that is what the scene normally contains,' the field is not source-grounded.
 
+## 7.1 Assertion-level evidence links
+
+OI MAY carry an additive `assertion_evidence[]` array on an entity. Each entry links one material assertion to its evidence without changing the existing value shape in `properties`, `behaviour`, or other OI fields:
+
+- `assertion_path`: a JSON Pointer relative to the entity, such as `/properties/plumage`.
+- `evidence_kind`: `direct`, `inference`, `uncertainty`, or `instruction`.
+- `observation_refs[]`: zero or more TD `observation_id` values.
+- `snapshot_refs[]`: zero or more preserved snapshot-manifest `snapshot_id` values.
+- `rationale`: optional explanation of the link or inference.
+
+A `direct` or `inference` entry MUST cite at least one observation or snapshot. An `uncertainty` entry MAY cite evidence that exposes the uncertainty, but need not do so when the uncertainty is itself the absence of discriminating evidence. An `instruction` entry MUST NOT cite source observations or snapshots as its basis; project instructions are not source evidence.
+
+For video, each `observation_refs[]` value MUST resolve to an observation record in `TD.json`. The record's `observation_id` identifies the observation; its source, time/frame bounds, region, description and evidence frames provide the source location and observed content. For preserved crops or analytical/source snapshots, `snapshot_refs[]` MUST resolve to `snapshot_id` values in `snapshot/manifest.json`. The original source remains authoritative: a highlighted analytical crop does not replace the preserved source evidence.
+
+The JSON Pointer MUST resolve within the same OI entity. This makes the claim-to-evidence relationship machine-addressable while keeping existing OI assertion values backward-compatible. The reference check establishes only that the declared path and identifiers resolve. It does NOT establish that the cited evidence actually supports the claim; that remains an evidential and semantic review.
+
+This field is additive and optional for legacy packets. Its absence means assertion-level traceability is not declared, not that the packet is invalid. New or revised material assertions SHOULD include an entry. Do not invent an observation record or evidence link merely to make validation pass.
+
 # 8. Packet architecture
 
 The FV packet separates object/instance information, spatial organization, temporal change, and optional project constants.
