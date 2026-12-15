@@ -180,6 +180,82 @@ class CrossFileTests(unittest.TestCase):
             self.assertTrue(any("source_id does not match" in e for e in report["errors"]))
             self.assertTrue(any("bounding box exceeds" in e for e in report["errors"]))
 
+    def _add_correspondence_fixture(self, root):
+        tir={"candidates":[
+            {"candidate_id":"CAND-a","status":"observed"},
+            {"candidate_id":"CAND-b","status":"observed"},
+            {"candidate_id":"CAND-c","status":"observed"}
+        ],"correspondence_investigations":[{
+            "correspondence_id":"CORR-test","candidate_refs":["CAND-a","CAND-b"],
+            "status":"open","hypotheses":[{
+                "hypothesis_id":"HYP-test","candidate_refs":["CAND-a","CAND-b"],
+                "relation":"same_instance","status":"unresolved",
+                "component_evidence":[{"description":"matching marking","quality":"high"}],
+                "searched_for":["continuity between views"],"observed":"partially occluded"
+            }]
+        }]}
+        (root/"TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+        return tir
+
+    def test_structured_correspondence_preserves_unresolved_hypothesis(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            self._add_correspondence_fixture(root)
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "CHECKED")
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
+    def test_correspondence_rejects_dangling_candidate_and_evidence_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_correspondence_fixture(root)
+            hypothesis=tir["correspondence_investigations"][0]["hypotheses"][0]
+            hypothesis["candidate_refs"]=["CAND-a","CAND-missing"]
+            hypothesis["observation_refs"]=["OBS-missing"]
+            (root/"TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "FAIL")
+            self.assertTrue(any("unknown TIR candidate_id" in e for e in report["errors"]))
+            self.assertTrue(any("unknown observation_id" in e for e in report["errors"]))
+
+    def test_correspondence_rejects_direct_and_transitive_contradictions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_correspondence_fixture(root)
+            tir["correspondence_investigations"].append({
+                "correspondence_id":"CORR-second","candidate_refs":["CAND-a","CAND-b"],
+                "hypotheses":[{"hypothesis_id":"HYP-second","candidate_refs":["CAND-a","CAND-b"],
+                    "relation":"distinct_instances","status":"confirmed"}]
+            })
+            (root/"TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "FAIL")
+            self.assertTrue(any("contradictory confirmed correspondence" in e for e in report["errors"]))
+
+    def test_confirmed_same_instance_cannot_conflict_with_resolved_oi_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            tir=self._add_correspondence_fixture(root)
+            tir["candidates"][0]["resolved_entity_id"]="PKT-test-OBJ-a1"
+            tir["candidates"][1]["resolved_entity_id"]="PKT-test-OBJ-b2"
+            tir["candidates"][0]["resolution_status"]="resolved"
+            tir["candidates"][1]["resolution_status"]="resolved"
+            tir["correspondence_investigations"][0]["hypotheses"][0]["status"]="confirmed"
+            (root/"TIR.json").write_text(json.dumps(tir), encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "FAIL")
+            self.assertTrue(any("different OI identities" in e for e in report["errors"]))
+
+    def test_legacy_correspondence_notes_remain_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            (root/"TIR.json").write_text(json.dumps({"correspondence_investigations":[
+                {"question":"Are these the same?","status":"unresolved","evidence":"limited"}
+            ]}), encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"], "PARTIAL")
+            self.assertEqual(report["result"], "PASS", report["errors"])
+
     def test_candidate_lineage_links_observation_to_oi_entity(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
