@@ -408,6 +408,14 @@ Component tracking is therefore **perturbation-triggered, not inventory-triggere
 | continuity evidence | Evidence connecting appearances. |
 | duplication flag | Raised when one identity appears to have multiple simultaneous instances. |
 
+## 6.3.2 Temporal identity hypotheses must name their observations
+
+When identity continuity is uncertain, TIR correspondence investigations MAY include `compared_observation_refs[]` at the investigation and hypothesis levels. These are the temporal endpoints being compared, not merely supporting evidence. Each reference MUST resolve to a TD `observation_id`; where an observation carries a `candidate_id`, that candidate MUST belong to the corresponding investigation or hypothesis candidate set.
+
+Use `same_instance` when the observations are hypothesized to show one persistent entity across time, including changes in position, pose, appearance, state, or behaviour. Use `distinct_instances` when evidence supports separate entities, even if their visible properties are similar. Record the continuity cues actually examined where available: position, motion/co-motion, shape, boundary, spatial relationships, occlusion/reappearance, distinctive markings, interaction, and temporal order. Similarity alone is insufficient; a changed property alone is not evidence of a new identity.
+
+A confirmed hypothesis is an identity-resolution claim, not a statement that every property remained constant. Preserve unresolved or competing hypotheses when observations do not discriminate between persistence and lookalikes. A missing observation-to-candidate link limits structural verification; it does not prove or disprove identity.
+
 ## 6.4 Distinguish four temporal events
 
 | **Event** | **Meaning** | **Default interpretation** |
@@ -568,6 +576,17 @@ TD also owns viewpoint-conditioned temporal observations. Each observation/inter
 TD is not merely video metadata and is not simply a description of the whole video. Because it records state transitions and other temporal differences, questions can be answered from the packet without reconstructing the video. For example: when did a traffic light turn green; did a pedestrian begin crossing before or after the light changed; how long elapsed between two state changes; which event happened first; did two changes overlap; or what changed between two specified times? Such answers are recoverable only to the temporal precision actually recorded in TD.
 
 Example TD diff: 00:14.2→00:14.6, traffic_light_01.color = yellow→green. A query 'When did the light turn green?' can therefore return approximately 00:14.6. If TD does not contain the relevant transition or sufficient timing evidence, the correct answer is that the packet does not contain enough temporal information; OI, MSRM, or general world knowledge must not be used to invent the missing time.
+
+## 8.3.2 Structured temporal property changes
+
+A TD change record MAY represent a property transition structurally using `property_path`, `before`, `after`, and `observation_refs[]`, in addition to the existing identity reference (`id` or legacy `entity_id`) and descriptive fields. `property_path` is an entity-relative JSON Pointer. When it is supplied, both `before` and `after` MUST be present, and at least one TD observation reference MUST support the transition.
+
+The identity reference remains the persistent OI identity across the transition. Do not create a new OI entity merely because a value at a property path changes. The before/after values describe state change; they do not independently establish identity continuity. TIR correspondence hypotheses compare observations when continuity itself is uncertain. Keep the two questions separate:
+
+- **State transition:** what changed on an already tracked identity?
+- **Identity correspondence:** do these observations represent the same entity or distinct entities?
+
+The validator checks identifier and observation references and the presence of the structured transition fields. It does not decide whether the cited visual evidence supports the claimed change or identity.
 
 ## 8.4 PC — project constants
 
