@@ -1,97 +1,202 @@
 #!/usr/bin/env python3
-"""Validate an FV packet folder against the FV JSON schemas.
-
-Checks every packet file that has a schema: OI.json, MSRM.json, TD.json, TIR.json,
-dispute.json, snapshot/manifest.json, packet_provenance.json and viewpoint.json.
-Files that are absent are reported as "absent", not as failures, except that a video
-packet should carry TD.json (spec 8.3) - pass --video to require it.
-
-This is a schema check only. It does not check cross-references between files,
-evidence, or FV semantics; that is fv validate's job. It never edits the packet.
-
-Usage:
-    python TOOLS/fv_validate_packet_schemas.py <packet_dir> [<packet_dir> ...] [--video] [--json]
-
-Exit code 0 when every present file passes, 1 otherwise.
-Requires Python 3.10+ and jsonschema (see requirements.txt).
-"""
+"""FV packet schema and bounded cross-file structural validator; never edits packets."""
 from __future__ import annotations
-
-import argparse
-import json
-import sys
-from pathlib import Path
-
+import argparse, hashlib, json, re, sys
+from pathlib import Path, PurePosixPath
+from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "SPECIFICATION"
 SCHEMAS = {
-    "OI.json": "FV_OI_Schema.json",
-    "MSRM.json": "FV_MSRM_Schema.json",
-    "TD.json": "FV_TD_Schema.json",
-    "TIR.json": "FV_TIR_Schema.json",
+    "OI.json": "FV_OI_Schema.json", "MSRM.json": "FV_MSRM_Schema.json",
+    "TD.json": "FV_TD_Schema.json", "TIR.json": "FV_TIR_Schema.json",
     "dispute.json": "FV_Dispute_Schema.json",
     "snapshot/manifest.json": "FV_Snapshot_Manifest_Schema.json",
     "packet_provenance.json": "FV_Packet_Provenance_Schema.json",
     "viewpoint.json": "FV_Viewpoint_Schema.json",
 }
+TIME_CODE = re.compile(r"^\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?$")
 
-
-def load_validators() -> dict[str, Draft202012Validator]:
-    out = {}
-    for packet_file, schema_file in SCHEMAS.items():
-        schema = json.loads((SPEC / schema_file).read_text(encoding="utf-8"))
+def load_validators():
+    result = {}
+    for name, schema_name in SCHEMAS.items():
+        schema = json.loads((SPEC / schema_name).read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
-        out[packet_file] = Draft202012Validator(schema, format_checker=FormatChecker())
-    return out
+        result[name] = Draft202012Validator(schema, format_checker=FormatChecker())
+    return result
 
+def parse_time(value: Any) -> float | None:
+    if isinstance(value, bool): return None
+    if isinstance(value, (int, float)): return float(value)
+    if not isinstance(value, str) or not TIME_CODE.fullmatch(value): return None
+    parts = [float(part) for part in value.split(":")]
+    return parts[0] * 60 + parts[1] if len(parts) == 2 else parts[0] * 3600 + parts[1] * 60 + parts[2]
 
-def check_packet(packet: Path, validators, require_td: bool) -> dict:
-    results = []
-    for packet_file, validator in validators.items():
-        path = packet / packet_file
+def _load(packet):
+    docs, files = {}, []
+    for name, validator in load_validators().items():
+        path = packet / name
         if not path.exists():
-            status = "FAIL" if (packet_file == "TD.json" and require_td) else "absent"
-            results.append({"file": packet_file, "result": status,
-                            "errors": ["TD.json is required for a video packet"] if status == "FAIL" else []})
+            files.append({"file": name, "result": "absent", "errors": [], "error_count": 0})
             continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            results.append({"file": packet_file, "result": "FAIL", "errors": [f"does not parse: {exc}"]})
+        try: data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+            files.append({"file": name, "result": "FAIL", "errors": [f"cannot read valid UTF-8 JSON: {exc}"], "error_count": 1})
             continue
-        errors = sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path))
-        results.append({
-            "file": packet_file,
-            "result": "PASS" if not errors else "FAIL",
-            "errors": [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}" for e in errors[:20]],
-            "error_count": len(errors),
-        })
-    ok = all(r["result"] != "FAIL" for r in results)
-    return {"packet": str(packet), "result": "PASS" if ok else "FAIL", "files": results}
+        docs[name] = data
+        errs = sorted(validator.iter_errors(data), key=lambda e: (list(map(str, e.absolute_path)), e.message))
+        messages = [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}" for e in errs[:30]]
+        files.append({"file": name, "result": "PASS" if not errs else "FAIL", "errors": messages, "error_count": len(errs)})
+    return docs, files
 
+def _bounds(interval):
+    for sk, ek, kind in (("start_s", "end_s", "seconds"), ("start", "end", "seconds"), ("start_frame", "end_frame", "frames")):
+        if sk in interval and ek in interval:
+            if kind == "seconds": a, b = parse_time(interval[sk]), parse_time(interval[ek])
+            else:
+                a, b = interval[sk], interval[ek]
+                if any(isinstance(x, bool) or not isinstance(x, int) for x in (a, b)): return None
+            return (kind, float(a), float(b)) if a is not None and b is not None else None
+    return None
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def check_packet(packet: Path, validators=None, require_td=False):
+    packet = Path(packet)
+    docs, files = _load(packet)
+    errors = [f"{f['file']}: {msg}" for f in files for msg in f["errors"]]
+    warnings = []
+
+    # Packet identity must agree wherever a file declares it.
+    pids = {n: d["packet_id"] for n, d in docs.items() if isinstance(d, dict) and isinstance(d.get("packet_id"), str)}
+    if len(set(pids.values())) > 1:
+        errors.append("packet_id differs across packet files: " + ", ".join(f"{k}={v}" for k, v in sorted(pids.items())))
+
+    # Inventory IDs are unique; cross-file references must resolve to OI.
+    oi = docs.get("OI.json")
+    object_ids = {e.get("canonical_id") for e in oi.get("entities", []) if isinstance(e, dict)} if isinstance(oi, dict) and isinstance(oi.get("entities"), list) else set()
+    object_ids.discard(None)
+    if isinstance(oi, dict) and isinstance(oi.get("entities"), list):
+        ids = [e.get("canonical_id") for e in oi["entities"] if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)]
+        dupes = sorted({x for x in ids if ids.count(x) > 1})
+        if dupes: errors.append("OI canonical_id values are not unique: " + ", ".join(dupes))
+
+    def ref_check(value, where):
+        if isinstance(value, str) and (value.startswith("OBJ-") or re.match(r"^PKT-.+-OBJ-", value)) and value not in object_ids:
+            errors.append(f"{where} references undeclared OI identity {value}")
+
+    msrm = docs.get("MSRM.json")
+    scene_ids = set()
+    if isinstance(msrm, dict):
+        for si, scene in enumerate(msrm.get("scenes", [])):
+            if not isinstance(scene, dict): continue
+            if isinstance(scene.get("scene_id"), str): scene_ids.add(scene["scene_id"])
+            for ei, entity in enumerate(scene.get("entities", [])):
+                if isinstance(entity, dict): ref_check(entity.get("id"), f"MSRM.scenes[{si}].entities[{ei}]")
+            for ri, rel in enumerate(scene.get("relationships", [])):
+                if isinstance(rel, dict):
+                    ref_check(rel.get("subject"), f"MSRM.scenes[{si}].relationships[{ri}].subject")
+                    ref_check(rel.get("object"), f"MSRM.scenes[{si}].relationships[{ri}].object")
+
+    td = docs.get("TD.json")
+    if isinstance(td, dict) and isinstance(td.get("timeline"), list):
+        previous = {}
+        for i, interval in enumerate(td["timeline"]):
+            if not isinstance(interval, dict): continue
+            bounds = _bounds(interval)
+            if bounds is None:
+                errors.append(f"TD.timeline[{i}] has no parseable paired time or frame bounds")
+            else:
+                kind, start, end = bounds
+                if start < 0 or end <= start: errors.append(f"TD.timeline[{i}] has invalid {kind} range ({start}, {end}); end must exceed start")
+                if kind in previous and start < previous[kind][0]:
+                    errors.append(f"TD.timeline[{i}] overlaps or is out of order relative to interval {previous[kind][1]} in {kind}")
+                previous[kind] = (end, i)
+            if interval.get("scene_id") and scene_ids and interval["scene_id"] not in scene_ids:
+                errors.append(f"TD.timeline[{i}].scene_id references unknown MSRM scene {interval['scene_id']}")
+            for field in ("visible", "off_screen", "occluded"):
+                for value in interval.get(field, []): ref_check(value, f"TD.timeline[{i}].{field}")
+            state = interval.get("state")
+            if isinstance(state, dict):
+                for value in state:
+                    if value != "scene": ref_check(value, f"TD.timeline[{i}].state")
+            for ci, change in enumerate(interval.get("changes", [])):
+                if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.timeline[{i}].changes[{ci}]")
+            if "start_frame" in interval and "end_frame" in interval:
+                for frame in interval.get("evidence_frames", []):
+                    if isinstance(frame, int) and not isinstance(frame, bool) and not interval["start_frame"] <= frame <= interval["end_frame"]:
+                        errors.append(f"TD.timeline[{i}].evidence_frames contains frame {frame} outside [{interval['start_frame']}, {interval['end_frame']}]")
+        for ci, change in enumerate(td.get("changes", [])):
+            if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.changes[{ci}]")
+
+    # Manifest paths must stay inside the packet; files and declared hashes must resolve.
+    manifest = docs.get("snapshot/manifest.json")
+    if isinstance(manifest, dict) and isinstance(manifest.get("snapshots"), list):
+        seen_ids, seen_paths = set(), set()
+        for i, record in enumerate(manifest["snapshots"]):
+            if not isinstance(record, dict): continue
+            sid, rel = record.get("snapshot_id"), record.get("path", record.get("file"))
+            if sid and sid in seen_ids: errors.append(f"snapshot manifest repeats snapshot_id {sid}")
+            if sid: seen_ids.add(sid)
+            if not isinstance(rel, str): continue
+            if rel in seen_paths: errors.append(f"snapshot manifest repeats path {rel}")
+            seen_paths.add(rel)
+            posix = PurePosixPath(rel)
+            if posix.is_absolute() or ".." in posix.parts:
+                errors.append(f"snapshot manifest path is unsafe: {rel}"); continue
+            target = packet.joinpath(*posix.parts)
+            try: target.resolve().relative_to(packet.resolve())
+            except (OSError, ValueError):
+                errors.append(f"snapshot manifest path escapes packet directory: {rel}"); continue
+            if not target.is_file():
+                errors.append(f"snapshot manifest entry {i} references missing file: {rel}"); continue
+            expected = record.get("sha256")
+            if isinstance(expected, str):
+                actual = hashlib.sha256(target.read_bytes()).hexdigest()
+                if actual.lower() != expected.lower(): errors.append(f"snapshot manifest hash mismatch for {rel}: expected {expected}, got {actual}")
+
+    provenance = docs.get("packet_provenance.json")
+    is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
+    if (require_td or is_video) and "TD.json" not in docs:
+        errors.append("TD.json is required for a video reconstruction target (spec 8.3)")
+
+    dispute = docs.get("dispute.json")
+    if isinstance(dispute, dict) and dispute.get("status") in ("none", "resolved"):
+        gate = "ELIGIBLE"
+    elif isinstance(dispute, dict) and dispute.get("status") == "open":
+        gate = "BLOCKED"
+        warnings.append("dispute.json status is open; compilation/rendering is blocked")
+    else:
+        gate = "UNRESOLVED"
+        warnings.append("dispute.json is absent or invalid; compilation readiness cannot be established")
+    if errors: gate = "BLOCKED"
+    checks = {
+        "packet_identity": "FAIL" if any("packet_id differs" in e for e in errors) else "PASS",
+        "inventory_identity": "FAIL" if any("OI canonical_id" in e for e in errors) else "PASS",
+        "cross_file_references": "FAIL" if any("undeclared OI identity" in e or "unknown MSRM scene" in e for e in errors) else "PASS",
+        "temporal_structure": "FAIL" if any("TD.timeline" in e and ("range" in e or "overlaps" in e or "evidence_frames" in e) for e in errors) else "PASS",
+        "snapshot_evidence": "FAIL" if any("snapshot" in e for e in errors) else "PASS",
+        "compilation_gate": gate,
+    }
+    return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
+            "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("packets", nargs="+", type=Path)
-    ap.add_argument("--video", action="store_true", help="require TD.json")
+    ap.add_argument("--video", action="store_true", help="require TD.json for video reconstruction targets")
     ap.add_argument("--json", action="store_true", help="print a JSON report")
     args = ap.parse_args(argv)
-    validators = load_validators()
-    reports = [check_packet(p, validators, args.video) for p in args.packets]
-    if args.json:
-        print(json.dumps(reports, indent=2))
+    reports = [check_packet(p, require_td=args.video) for p in args.packets]
+    if args.json: print(json.dumps(reports, indent=2))
     else:
-        for rep in reports:
-            print(f"{rep['result']}  {rep['packet']}")
-            for r in rep["files"]:
-                extra = f"  ({r.get('error_count', 0)} errors)" if r["result"] == "FAIL" else ""
-                print(f"  {r['result']:6} {r['file']}{extra}")
-                for e in r["errors"][:5]:
-                    print(f"         - {e}")
+        for report in reports:
+            print(f"{report['result']}  {report['packet']}  compilation_gate={report['compilation_gate']}")
+            for item in report["files"]:
+                suffix = f" ({item['error_count']} errors)" if item["result"] == "FAIL" else ""
+                print(f"  {item['result']:6} {item['file']}{suffix}")
+            for message in report["errors"]: print(f"  ERROR: {message}")
+            for message in report["warnings"]: print(f"  WARNING: {message}")
     return 0 if all(r["result"] == "PASS" for r in reports) else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
