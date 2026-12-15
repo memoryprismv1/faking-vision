@@ -959,7 +959,7 @@ class EndToEndTemporalPacketTests(unittest.TestCase):
 
         def observation(obs_id, candidate_id, description, snapshot_id):
             return {
-                "observation_id": obs_id, "source_id": source_id,
+                "source_id": source_id,
                 "region": {"description": description},
                 "visual_description": description, "candidate_id": candidate_id,
                 "confidence": "high", "packet_disposition": "committed",
@@ -968,7 +968,7 @@ class EndToEndTemporalPacketTests(unittest.TestCase):
 
         intervals = [
             {
-                "scene_id": "SCN-temporal-demo", "start_s": 0, "end_s": 0.5,
+                "scene_id": "SCN-temporal-demo", "observation_id": "OBS-before", "start_s": 0, "end_s": 0.5,
                 "start_frame": 0, "end_frame": 12, "evidence_frames": [0],
                 "visible": [first_id],
                 "observation": observation(
@@ -982,7 +982,7 @@ class EndToEndTemporalPacketTests(unittest.TestCase):
                 "visible": [], "occluded": [first_id],
             },
             {
-                "scene_id": "SCN-temporal-demo", "start_s": 1, "end_s": 1.5,
+                "scene_id": "SCN-temporal-demo", "observation_id": "OBS-reappeared", "start_s": 1, "end_s": 1.5,
                 "start_frame": 24, "end_frame": 36, "evidence_frames": [36],
                 "visible": [first_id],
                 "observation": observation(
@@ -991,7 +991,7 @@ class EndToEndTemporalPacketTests(unittest.TestCase):
                 ),
             },
             {
-                "scene_id": "SCN-temporal-demo", "start_s": 1.5, "end_s": 2,
+                "scene_id": "SCN-temporal-demo", "observation_id": "OBS-co-present", "start_s": 1.5, "end_s": 2,
                 "start_frame": 36, "end_frame": 48, "evidence_frames": [48],
                 "visible": [first_id, second_id],
                 "observation": observation(
