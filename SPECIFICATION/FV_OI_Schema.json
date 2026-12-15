@@ -104,8 +104,7 @@
         "uncertainty": {
           "type": "array",
           "description": "Explicit uncertainty (spec 12). Empty array means none recorded, not 'certain'."
-        }
-,
+        },
         "candidate_refs": {
           "type": "array",
           "items": {
@@ -120,7 +119,10 @@
           "description": "Optional assertion-level evidence map. Each assertion_path is a JSON Pointer relative to this entity; references identify TD observation records and/or preserved snapshot records. This records traceability, not semantic proof.",
           "items": {
             "type": "object",
-            "required": ["assertion_path", "evidence_kind"],
+            "required": [
+              "assertion_path",
+              "evidence_kind"
+            ],
             "additionalProperties": true,
             "properties": {
               "assertion_path": {
@@ -130,19 +132,53 @@
               },
               "evidence_kind": {
                 "type": "string",
-                "enum": ["direct", "inference", "uncertainty", "instruction"]
+                "enum": [
+                  "direct",
+                  "inference",
+                  "uncertainty",
+                  "instruction"
+                ]
               },
               "observation_refs": {
                 "type": "array",
-                "items": { "type": "string", "pattern": "^OBS-" },
+                "items": {
+                  "type": "string",
+                  "pattern": "^OBS-"
+                },
                 "uniqueItems": true
               },
               "snapshot_refs": {
                 "type": "array",
-                "items": { "type": "string", "pattern": "^SNAP-" },
+                "items": {
+                  "type": "string",
+                  "pattern": "^SNAP-"
+                },
                 "uniqueItems": true
               },
-              "rationale": { "type": "string" }
+              "rationale": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "source_entity_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Source packet entity declarations contributing to this merged identity. Original packet-scoped IDs remain unchanged.",
+          "items": {
+            "type": "object",
+            "required": [
+              "packet_id",
+              "canonical_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "packet_id": {
+                "$ref": "#/$defs/typedId"
+              },
+              "canonical_id": {
+                "$ref": "#/$defs/typedId"
+              }
             }
           }
         }
