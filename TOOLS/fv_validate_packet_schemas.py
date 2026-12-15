@@ -414,6 +414,15 @@ def check_packet(packet: Path, validators=None, require_td=False):
         for ci, candidate in enumerate(_as_list(tir.get("candidates"))):
             if not isinstance(candidate, dict): continue
             resolved_id = candidate.get("resolved_entity_id")
+            resolution_status = candidate.get("resolution_status")
+            if resolution_status == "resolved" and not isinstance(resolved_id, str):
+                message = f"TIR.candidates[{ci}] has resolution_status resolved without resolved_entity_id"
+                errors.append(message)
+                candidate_lineage_errors.append(message)
+            if resolution_status in ("unresolved", "rejected", "non_entity", "deferred") and resolved_id is not None:
+                message = f"TIR.candidates[{ci}] has {resolution_status} resolution_status but also declares resolved_entity_id"
+                errors.append(message)
+                candidate_lineage_errors.append(message)
             if isinstance(resolved_id, str):
                 candidate_lineage_reference_count += 1
                 if resolved_id not in object_ids:
