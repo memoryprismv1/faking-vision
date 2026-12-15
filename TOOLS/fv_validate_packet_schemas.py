@@ -105,11 +105,12 @@ def check_packet(packet: Path, validators=None, require_td=False):
         inventory_state = "LOCKED"
     elif inventory_lock is False or isinstance(inventory_lock, str):
         inventory_state = "UNLOCKED"
-    elif "inventory_lock" in oi if isinstance(oi, dict) else False:
+    elif isinstance(oi, dict) and "inventory_lock" in oi:
         inventory_state = "INVALID"
     else:
         inventory_state = "UNDECLARED"
     evidence_reference_count = 0
+    evidence_reference_unverifiable_count = 0
     evidence_reference_errors = []
     if isinstance(oi, dict) and isinstance(oi.get("entities"), list):
         ids = [e.get("canonical_id") for e in oi["entities"] if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)]
@@ -187,19 +188,32 @@ def check_packet(packet: Path, validators=None, require_td=False):
             if isinstance(sid, str) and sid in seen_ids: errors.append(f"snapshot manifest repeats snapshot_id {sid}")
             if isinstance(sid, str): seen_ids.add(sid)
             if not isinstance(rel, str): continue
-            if rel in seen_paths: errors.append(f"snapshot manifest repeats path {rel}")
+            if rel in seen_paths:
+                message = f"snapshot manifest repeats path {rel}"
+                errors.append(message)
+                evidence_reference_errors.append(message)
             seen_paths.add(rel)
             posix = PurePosixPath(rel)
             if posix.is_absolute() or ".." in posix.parts:
-                errors.append(f"snapshot manifest path is unsafe: {rel}"); continue
+                message = f"snapshot manifest path is unsafe: {rel}"
+                errors.append(message)
+                evidence_reference_errors.append(message)
+                continue
             target = packet.joinpath(*posix.parts)
             try: target.resolve().relative_to(packet.resolve())
             except (OSError, ValueError):
-                errors.append(f"snapshot manifest path escapes packet directory: {rel}"); continue
+                message = f"snapshot manifest path escapes packet directory: {rel}"
+                errors.append(message)
+                evidence_reference_errors.append(message)
+                continue
             if not target.is_file():
-                errors.append(f"snapshot manifest entry {i} references missing file: {rel}"); continue
+                message = f"snapshot manifest entry {i} references missing file: {rel}"
+                errors.append(message)
+                evidence_reference_errors.append(message)
+                continue
             expected = record.get("sha256")
             if isinstance(expected, str):
+                evidence_reference_count += 1
                 actual = hashlib.sha256(target.read_bytes()).hexdigest()
                 if actual.lower() != expected.lower():
                     message = f"snapshot manifest hash mismatch for {rel}: expected {expected}, got {actual}"
@@ -207,18 +221,24 @@ def check_packet(packet: Path, validators=None, require_td=False):
                     evidence_reference_errors.append(message)
             source_frame = record.get("source_frame_index")
             if isinstance(source_frame, int) and not isinstance(source_frame, bool):
-                evidence_reference_count += 1
-                if isinstance(source_frame_count, int) and not isinstance(source_frame_count, bool) and not 0 <= source_frame < source_frame_count:
-                    message = f"snapshot manifest entry {i} source_frame_index {source_frame} is outside source frame range [0, {source_frame_count - 1}]"
-                    errors.append(message)
-                    evidence_reference_errors.append(message)
+                if isinstance(source_frame_count, int) and not isinstance(source_frame_count, bool):
+                    evidence_reference_count += 1
+                    if not 0 <= source_frame < source_frame_count:
+                        message = f"snapshot manifest entry {i} source_frame_index {source_frame} is outside source frame range [0, {source_frame_count - 1}]"
+                        errors.append(message)
+                        evidence_reference_errors.append(message)
+                else:
+                    evidence_reference_unverifiable_count += 1
             source_time = record.get("source_time_s")
             if isinstance(source_time, (int, float)) and not isinstance(source_time, bool):
-                evidence_reference_count += 1
-                if isinstance(source_duration, (int, float)) and not isinstance(source_duration, bool) and not 0 <= source_time <= source_duration:
-                    message = f"snapshot manifest entry {i} source_time_s {source_time} is outside source duration [0, {source_duration}]"
-                    errors.append(message)
-                    evidence_reference_errors.append(message)
+                if isinstance(source_duration, (int, float)) and not isinstance(source_duration, bool):
+                    evidence_reference_count += 1
+                    if not 0 <= source_time <= source_duration:
+                        message = f"snapshot manifest entry {i} source_time_s {source_time} is outside source duration [0, {source_duration}]"
+                        errors.append(message)
+                        evidence_reference_errors.append(message)
+                else:
+                    evidence_reference_unverifiable_count += 1
             for related_id in _as_list(record.get("related_ids")):
                 if isinstance(related_id, str) and (related_id in object_ids or related_id.startswith("OBJ-") or re.match(r"^PKT-.+-OBJ-", related_id)):
                     evidence_reference_count += 1
@@ -253,9 +273,12 @@ def check_packet(packet: Path, validators=None, require_td=False):
         warnings.append("OI inventory closure is not explicitly established; compilation readiness is unresolved")
     evidence_reference_integrity = (
         "FAIL" if evidence_reference_errors else
+        "PARTIAL" if evidence_reference_count and evidence_reference_unverifiable_count else
         "CHECKED" if evidence_reference_count else
         "NOT_ASSESSABLE"
     )
+    if evidence_reference_unverifiable_count:
+        warnings.append(f"{evidence_reference_unverifiable_count} evidence reference(s) could not be bounded because source duration/frame-count metadata was unavailable")
     if evidence_reference_integrity == "NOT_ASSESSABLE":
         warnings.append("No explicit source-frame or snapshot-to-identity references were available for evidence-reference integrity checks")
     warnings.append("Per-assertion semantic evidence traceability is not assessed: the specification does not define a normalized OI evidence-reference field")
@@ -280,7 +303,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
-            "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count,
+            "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": "NOT_ASSESSED", "limitation": "No normalized OI evidence-reference field is defined by the current specification."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
