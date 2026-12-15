@@ -79,6 +79,26 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(report["compilation_gate"],"BLOCKED")
             self.assertEqual((root/"dispute.json").read_text(encoding="utf-8"),original)
 
+
+    def test_duplicate_inventory_ids_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            d=json.loads((root/"OI.json").read_text())
+            d["entities"].append(dict(d["entities"][0]))
+            (root/"OI.json").write_text(json.dumps(d))
+            self.assertTrue(any("not unique" in e for e in check_packet(root)["errors"]))
+
+    def test_snapshot_hash_mismatch_is_reported(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            asset=root/"snapshot"/"objs"/"evidence.jpg"
+            asset.write_bytes(b"actual bytes")
+            (root/"snapshot"/"manifest.json").write_text(json.dumps({
+                "snapshots":[{"snapshot_id":"SNAP-a","path":"snapshot/objs/evidence.jpg","sha256":hashlib.sha256(b"expected bytes").hexdigest()}]
+            }))
+            self.assertTrue(any("hash mismatch" in e for e in check_packet(root)["errors"]))
+
     def test_snapshot_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
