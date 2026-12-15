@@ -222,6 +222,7 @@ class CrossFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
             tir=self._add_correspondence_fixture(root)
+            tir["correspondence_investigations"][0]["hypotheses"][0]["status"]="confirmed"
             tir["correspondence_investigations"].append({
                 "correspondence_id":"CORR-second","candidate_refs":["CAND-a","CAND-b"],
                 "hypotheses":[{"hypothesis_id":"HYP-second","candidate_refs":["CAND-a","CAND-b"],
