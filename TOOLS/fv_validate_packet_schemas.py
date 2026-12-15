@@ -82,6 +82,26 @@ def _bounds(interval):
             return (kind, float(a), float(b)) if a is not None and b is not None else None
     return None
 
+def _json_pointer_exists(root: Any, pointer: str) -> bool:
+    """Resolve a JSON Pointer relative to an entity; existence only, not value semantics."""
+    if not isinstance(pointer, str) or not pointer.startswith("/"):
+        return False
+    current = root
+    for raw in pointer[1:].split("/"):
+        if re.search(r"~(?![01])", raw):
+            return False
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, dict) and token in current:
+            current = current[token]
+        elif isinstance(current, list) and token.isdigit():
+            index = int(token)
+            if index >= len(current): return False
+            current = current[index]
+        else:
+            return False
+    return True
+
+
 def check_packet(packet: Path, validators=None, require_td=False):
     packet = Path(packet)
     docs, files = _load(packet)
@@ -247,6 +267,55 @@ def check_packet(packet: Path, validators=None, require_td=False):
                         errors.append(message)
                         evidence_reference_errors.append(message)
 
+    # OI assertion evidence is an explicit, additive map from a claim path to
+    # preserved TD observations and/or snapshot records. This checks links only.
+    observation_ids = {
+        interval.get("observation_id")
+        for interval in _as_list(td.get("timeline") if isinstance(td, dict) else None)
+        if isinstance(interval, dict) and isinstance(interval.get("observation_id"), str)
+    }
+    snapshot_ids = {
+        record.get("snapshot_id")
+        for record in _as_list(manifest.get("snapshots") if isinstance(manifest, dict) else None)
+        if isinstance(record, dict) and isinstance(record.get("snapshot_id"), str)
+    }
+    assertion_evidence_count = 0
+    assertion_evidence_errors = []
+    if isinstance(oi, dict):
+        for ei, entity in enumerate(_as_list(oi.get("entities"))):
+            if not isinstance(entity, dict): continue
+            for ai, assertion in enumerate(_as_list(entity.get("assertion_evidence"))):
+                if not isinstance(assertion, dict): continue
+                where = f"OI.entities[{ei}].assertion_evidence[{ai}]"
+                pointer = assertion.get("assertion_path")
+                if isinstance(pointer, str) and not _json_pointer_exists(entity, pointer):
+                    message = f"{where}.assertion_path does not resolve within its entity: {pointer}"
+                    errors.append(message)
+                    assertion_evidence_errors.append(message)
+                kind = assertion.get("evidence_kind")
+                observation_refs = _as_list(assertion.get("observation_refs"))
+                snapshot_refs = _as_list(assertion.get("snapshot_refs"))
+                if kind in ("direct", "inference") and not observation_refs and not snapshot_refs:
+                    message = f"{where} is {kind} but has no observation_refs or snapshot_refs"
+                    errors.append(message)
+                    assertion_evidence_errors.append(message)
+                if kind == "instruction" and (observation_refs or snapshot_refs):
+                    message = f"{where} is instruction-derived and must not cite source evidence as its basis"
+                    errors.append(message)
+                    assertion_evidence_errors.append(message)
+                for ref in observation_refs:
+                    assertion_evidence_count += 1
+                    if ref not in observation_ids:
+                        message = f"{where} references unknown TD observation_id {ref}"
+                        errors.append(message)
+                        assertion_evidence_errors.append(message)
+                for ref in snapshot_refs:
+                    assertion_evidence_count += 1
+                    if ref not in snapshot_ids:
+                        message = f"{where} references unknown snapshot_id {ref}"
+                        errors.append(message)
+                        assertion_evidence_errors.append(message)
+
     provenance = docs.get("packet_provenance.json")
     is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
     if (require_td or is_video) and "TD.json" not in docs:
@@ -271,6 +340,10 @@ def check_packet(packet: Path, validators=None, require_td=False):
         warnings.append("OI inventory_lock is false or explains that the inventory is not final; compilation is blocked")
     elif inventory_state in ("UNDECLARED", "INVALID"):
         warnings.append("OI inventory closure is not explicitly established; compilation readiness is unresolved")
+    assertion_evidence_integrity = "FAIL" if assertion_evidence_errors else ("CHECKED" if assertion_evidence_count else "NOT_ASSESSABLE")
+    if assertion_evidence_integrity == "NOT_ASSESSABLE":
+        warnings.append("No OI assertion_evidence records were available; per-assertion traceability remains not assessable")
+
     evidence_reference_integrity = (
         "FAIL" if evidence_reference_errors else
         "PARTIAL" if evidence_reference_count and evidence_reference_unverifiable_count else
@@ -298,13 +371,14 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "snapshot_evidence": "FAIL" if any("snapshot" in e for e in errors) else "PASS",
         "inventory_closure": inventory_closure,
         "evidence_reference_integrity": evidence_reference_integrity,
+        "assertion_evidence_integrity": assertion_evidence_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
-                "per_assertion_traceability": "NOT_ASSESSED", "limitation": "No normalized OI evidence-reference field is defined by the current specification."},
+                "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
 def write_report(reports, destination: Path, packets: list[Path]) -> Path:
