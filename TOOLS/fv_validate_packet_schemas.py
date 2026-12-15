@@ -65,6 +65,9 @@ def check_packet(packet: Path, validators=None, require_td=False):
     docs, files = _load(packet)
     errors = [f"{f['file']}: {msg}" for f in files for msg in f["errors"]]
     warnings = []
+    for required in ("OI.json", "MSRM.json"):
+        if required not in docs:
+            errors.append(f"required core packet file is missing: {required}")
 
     # Packet identity must agree wherever a file declares it.
     pids = {n: d["packet_id"] for n, d in docs.items() if isinstance(d, dict) and isinstance(d.get("packet_id"), str)}
@@ -170,6 +173,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         warnings.append("dispute.json is absent or invalid; compilation readiness cannot be established")
     if errors: gate = "BLOCKED"
     checks = {
+        "core_packet_files": "FAIL" if any("required core packet file is missing" in e for e in errors) else "PASS",
         "packet_identity": "FAIL" if any("packet_id differs" in e for e in errors) else "PASS",
         "inventory_identity": "FAIL" if any("OI canonical_id" in e for e in errors) else "PASS",
         "cross_file_references": "FAIL" if any("undeclared OI identity" in e or "unknown MSRM scene" in e for e in errors) else "PASS",
@@ -178,6 +182,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
+            "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
 def main(argv=None):
