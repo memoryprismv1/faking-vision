@@ -691,5 +691,150 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(report["correspondence_integrity"],"FAIL")
             self.assertTrue(any("whose candidate is outside" in e for e in report["errors"]))
 
+
+    def test_occlusion_reappearance_preserves_same_instance_across_property_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            entity_id="PKT-test-OBJ-a1"
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0].update({
+                "start_s":0,"end_s":1,"start_frame":0,"end_frame":24,
+                "evidence_frames":[0,12,24],"observation_id":"OBS-before-occlusion",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"left side of frame"},
+                    "visual_description":"small red sphere with a distinctive white notch",
+                    "candidate_id":"CAND-before"
+                }
+            })
+            after=dict(td["timeline"][0])
+            after.update({
+                "start_s":3,"end_s":4,"start_frame":72,"end_frame":96,
+                "evidence_frames":[72,84,96],"observation_id":"OBS-after-occlusion",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"right side of frame"},
+                    "visual_description":"same small sphere reappears blue, retaining the distinctive white notch after passing behind an opaque foreground object",
+                    "candidate_id":"CAND-after"
+                }
+            })
+            td["timeline"]=[td["timeline"][0],after]
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            (root/"TIR.json").write_text(json.dumps({
+                "candidates":[
+                    {"candidate_id":"CAND-before","status":"tracked","resolution_status":"resolved","resolved_entity_id":entity_id},
+                    {"candidate_id":"CAND-after","status":"tracked","resolution_status":"resolved","resolved_entity_id":entity_id}
+                ],
+                "correspondence_investigations":[{
+                    "correspondence_id":"CORR-occlusion","candidate_refs":["CAND-before","CAND-after"],
+                    "compared_observation_refs":["OBS-before-occlusion","OBS-after-occlusion"],
+                    "hypotheses":[{
+                        "hypothesis_id":"HYP-occlusion","candidate_refs":["CAND-before","CAND-after"],
+                        "compared_observation_refs":["OBS-before-occlusion","OBS-after-occlusion"],
+                        "relation":"same_instance","status":"confirmed",
+                        "continuity_cues":["occlusion_reappearance","shape","distinctive_marking","temporal_order"],
+                        "observation_refs":["OBS-before-occlusion","OBS-after-occlusion"],
+                        "rationale":"The distinctive notch persists across occlusion; colour change is a state change, not a new identity."
+                    }]
+                }]
+            }),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"],"CHECKED")
+            self.assertEqual(report["result"],"PASS",report["errors"])
+
+    def test_similar_objects_co_present_remain_distinct_instances(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0].update({
+                "start_s":0,"end_s":1,"start_frame":0,"end_frame":24,
+                "evidence_frames":[0,12,24],"observation_id":"OBS-first",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"left side of frame"},
+                    "visual_description":"small red sphere with a white notch",
+                    "candidate_id":"CAND-first"
+                }
+            })
+            second=dict(td["timeline"][0])
+            second.update({
+                "start_s":1,"end_s":2,"start_frame":24,"end_frame":48,
+                "evidence_frames":[24,36,48],"observation_id":"OBS-co-present",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"both objects visible in the same frame"},
+                    "visual_description":"the first red sphere remains visible on the left while a second visually similar red sphere with its own white notch is simultaneously visible on the right",
+                    "candidate_id":"CAND-second"
+                }
+            })
+            td["timeline"]=[td["timeline"][0],second]
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            (root/"TIR.json").write_text(json.dumps({
+                "candidates":[
+                    {"candidate_id":"CAND-first","status":"tracked","resolution_status":"resolved","resolved_entity_id":"PKT-test-OBJ-a1"},
+                    {"candidate_id":"CAND-second","status":"tracked","resolution_status":"resolved","resolved_entity_id":"PKT-test-OBJ-b2"}
+                ],
+                "correspondence_investigations":[{
+                    "correspondence_id":"CORR-lookalikes","candidate_refs":["CAND-first","CAND-second"],
+                    "compared_observation_refs":["OBS-first","OBS-co-present"],
+                    "hypotheses":[{
+                        "hypothesis_id":"HYP-lookalikes","candidate_refs":["CAND-first","CAND-second"],
+                        "compared_observation_refs":["OBS-first","OBS-co-present"],
+                        "relation":"distinct_instances","status":"confirmed",
+                        "continuity_cues":["spatial_relationship","distinctive_marking","temporal_order"],
+                        "observation_refs":["OBS-first","OBS-co-present"],
+                        "rationale":"Both visually similar spheres are simultaneously visible at separate positions."
+                    }]
+                }]
+            }),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"],"CHECKED")
+            self.assertEqual(report["result"],"PASS",report["errors"])
+
+    def test_co_present_distinct_candidates_cannot_be_collapsed_to_one_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0].update({
+                "start_s":0,"end_s":1,"start_frame":0,"end_frame":24,
+                "evidence_frames":[0,12,24],"observation_id":"OBS-first",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"left object"},
+                    "visual_description":"red sphere","candidate_id":"CAND-first"
+                }
+            })
+            second=dict(td["timeline"][0])
+            second.update({
+                "start_s":1,"end_s":2,"start_frame":24,"end_frame":48,
+                "evidence_frames":[24,36,48],"observation_id":"OBS-both",
+                "observation":{
+                    "source_id":"SRC-test","region":{"description":"both objects visible"},
+                    "visual_description":"first red sphere remains visible while second red sphere is beside it",
+                    "candidate_id":"CAND-second"
+                }
+            })
+            td["timeline"]=[td["timeline"][0],second]
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            (root/"TIR.json").write_text(json.dumps({
+                "candidates":[
+                    {"candidate_id":"CAND-first","status":"tracked","resolution_status":"resolved","resolved_entity_id":"PKT-test-OBJ-a1"},
+                    {"candidate_id":"CAND-second","status":"tracked","resolution_status":"resolved","resolved_entity_id":"PKT-test-OBJ-a1"}
+                ],
+                "correspondence_investigations":[{
+                    "correspondence_id":"CORR-lookalikes","candidate_refs":["CAND-first","CAND-second"],
+                    "compared_observation_refs":["OBS-first","OBS-both"],
+                    "hypotheses":[{
+                        "hypothesis_id":"HYP-lookalikes","candidate_refs":["CAND-first","CAND-second"],
+                        "compared_observation_refs":["OBS-first","OBS-both"],
+                        "relation":"distinct_instances","status":"confirmed",
+                        "continuity_cues":["spatial_relationship","temporal_order"],
+                        "observation_refs":["OBS-first","OBS-both"]
+                    }]
+                }]
+            }),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"],"FAIL")
+            self.assertTrue(any("distinct_instances" in e for e in report["errors"]))
+
+
 if __name__ == "__main__":
     unittest.main()
