@@ -1,6 +1,10 @@
+import binascii
+import hashlib
 import json
+import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 from TOOLS.fv_validate_packet_schemas import check_packet, load_validators, parse_time, main
 
@@ -837,6 +841,252 @@ class CrossFileTests(unittest.TestCase):
             report=check_packet(root)
             self.assertEqual(report["correspondence_integrity"],"FAIL")
             self.assertTrue(any("distinct_instances" in e for e in report["errors"]))
+
+
+class EndToEndTemporalPacketTests(unittest.TestCase):
+    """Exercise a complete, source-backed temporal packet through the CLI."""
+
+    @staticmethod
+    def _png(width, height, pixels):
+        def chunk(kind, data):
+            body = kind + data
+            return struct.pack(">I", len(data)) + body + struct.pack(">I", binascii.crc32(body) & 0xffffffff)
+
+        raw = b"".join(
+            b"\x00" + b"".join(bytes(pixels[y][x]) for x in range(width))
+            for y in range(height)
+        )
+        return (
+            b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"IEND", b"")
+        )
+
+    @classmethod
+    def _frame(cls, stage):
+        width, height = 160, 90
+        pixels = [[(232, 232, 226) for _ in range(width)] for _ in range(height)]
+
+        def disk(cx, cy, radius, colour):
+            for y in range(max(0, cy-radius), min(height, cy+radius+1)):
+                for x in range(max(0, cx-radius), min(width, cx+radius+1)):
+                    if (x-cx)**2 + (y-cy)**2 <= radius**2:
+                        pixels[y][x] = colour
+
+        def notch(cx, cy):
+            disk(cx+5, cy-5, 3, (250, 250, 245))
+
+        if stage == "before":
+            disk(42, 45, 15, (205, 45, 48))
+            notch(42, 45)
+        elif stage == "occluded":
+            # Opaque foreground barrier hides the tracked object.
+            for y in range(12, 82):
+                for x in range(62, 102):
+                    pixels[y][x] = (75, 82, 88)
+        elif stage == "reappeared":
+            disk(116, 45, 15, (45, 95, 205))
+            notch(116, 45)
+        elif stage == "co_present":
+            disk(116, 45, 15, (45, 95, 205))
+            notch(116, 45)
+            disk(42, 45, 15, (205, 45, 48))
+            notch(42, 45)
+        return cls._png(width, height, pixels)
+
+    def _make_temporal_packet(self, root):
+        packet_id = "PKT-temporal-demo"
+        first_id = packet_id + "-OBJ-first"
+        second_id = packet_id + "-OBJ-second"
+        source_id = "SRC-temporal-demo"
+        snapshots = [
+            ("SNAP-before", "before", 0, 0.0, "OBS-before"),
+            ("SNAP-occluded", "occluded", 24, 1.0, None),
+            ("SNAP-reappeared", "reappeared", 36, 1.5, "OBS-reappeared"),
+            ("SNAP-co-present", "co_present", 48, 2.0, "OBS-co-present"),
+        ]
+        (root / "snapshot" / "objs").mkdir(parents=True)
+        manifest_records = []
+        for snapshot_id, stage, frame, time_s, _ in snapshots:
+            rel = f"snapshot/objs/{stage}.png"
+            data = self._frame(stage)
+            (root / rel).write_bytes(data)
+            manifest_records.append({
+                "snapshot_id": snapshot_id, "path": rel,
+                "source_frame_index": frame, "source_time_s": time_s,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "kind": "preserved_source_frame",
+                "related_ids": [first_id] if stage != "co_present" else [first_id, second_id],
+            })
+
+        (root / "OI.json").write_text(json.dumps({
+            "packet_id": packet_id, "inventory_lock": True,
+            "entities": [
+                {
+                    "canonical_id": first_id, "label": "tracked sphere",
+                    "properties": {"colour": "blue", "marking": "white notch"},
+                    "uncertainty": [], "candidate_refs": ["CAND-before", "CAND-after"],
+                    "assertion_evidence": [{
+                        "assertion_path": "/properties/colour", "evidence_kind": "direct",
+                        "observation_refs": ["OBS-before", "OBS-reappeared"],
+                        "snapshot_refs": ["SNAP-before", "SNAP-reappeared"],
+                    }],
+                },
+                {
+                    "canonical_id": second_id, "label": "similar second sphere",
+                    "properties": {"colour": "red", "marking": "white notch"},
+                    "uncertainty": [], "candidate_refs": ["CAND-second"],
+                    "assertion_evidence": [{
+                        "assertion_path": "/properties/colour", "evidence_kind": "direct",
+                        "observation_refs": ["OBS-co-present"],
+                        "snapshot_refs": ["SNAP-co-present"],
+                    }],
+                },
+            ],
+        }), encoding="utf-8")
+
+        (root / "MSRM.json").write_text(json.dumps({
+            "packet_id": packet_id,
+            "scenes": [{
+                "scene_id": "SCN-temporal-demo",
+                "entities": [
+                    {"id": first_id, "position": "moves from left to right"},
+                    {"id": second_id, "position": "left side at final observation"},
+                ],
+            }],
+        }), encoding="utf-8")
+
+        def observation(obs_id, candidate_id, description, snapshot_id):
+            return {
+                "observation_id": obs_id, "source_id": source_id,
+                "region": {"description": description},
+                "visual_description": description, "candidate_id": candidate_id,
+                "confidence": "high", "packet_disposition": "committed",
+                "snapshot_refs": [snapshot_id],
+            }
+
+        intervals = [
+            {
+                "scene_id": "SCN-temporal-demo", "start_s": 0, "end_s": 0.5,
+                "start_frame": 0, "end_frame": 12, "evidence_frames": [0],
+                "visible": [first_id],
+                "observation": observation(
+                    "OBS-before", "CAND-before",
+                    "red sphere on the left with a distinctive white notch", "SNAP-before"
+                ),
+            },
+            {
+                "scene_id": "SCN-temporal-demo", "start_s": 0.5, "end_s": 1,
+                "start_frame": 12, "end_frame": 24, "evidence_frames": [24],
+                "visible": [], "occluded": [first_id],
+            },
+            {
+                "scene_id": "SCN-temporal-demo", "start_s": 1, "end_s": 1.5,
+                "start_frame": 24, "end_frame": 36, "evidence_frames": [36],
+                "visible": [first_id],
+                "observation": observation(
+                    "OBS-reappeared", "CAND-after",
+                    "blue sphere reappears on the right retaining the same white notch", "SNAP-reappeared"
+                ),
+            },
+            {
+                "scene_id": "SCN-temporal-demo", "start_s": 1.5, "end_s": 2,
+                "start_frame": 36, "end_frame": 48, "evidence_frames": [48],
+                "visible": [first_id, second_id],
+                "observation": observation(
+                    "OBS-co-present", "CAND-second",
+                    "the blue sphere and a separate red sphere are simultaneously visible", "SNAP-co-present"
+                ),
+            },
+        ]
+        (root / "TD.json").write_text(json.dumps({
+            "packet_id": packet_id,
+            "source": {
+                "source_id": source_id, "frame_count": 49,
+                "duration_s": 2.0, "dimensions": "160x90",
+            },
+            "timeline": intervals,
+            "changes": [{
+                "id": first_id, "change": "colour changed across occlusion",
+                "property_path": "/properties/colour", "before": "red", "after": "blue",
+                "observation_refs": ["OBS-before", "OBS-reappeared"],
+            }],
+        }), encoding="utf-8")
+
+        (root / "TIR.json").write_text(json.dumps({
+            "candidates": [
+                {"candidate_id": "CAND-before", "status": "tracked",
+                 "resolution_status": "resolved", "resolved_entity_id": first_id},
+                {"candidate_id": "CAND-after", "status": "tracked",
+                 "resolution_status": "resolved", "resolved_entity_id": first_id},
+                {"candidate_id": "CAND-second", "status": "tracked",
+                 "resolution_status": "resolved", "resolved_entity_id": second_id},
+            ],
+            "correspondence_investigations": [
+                {
+                    "correspondence_id": "CORR-occlusion",
+                    "candidate_refs": ["CAND-before", "CAND-after"],
+                    "compared_observation_refs": ["OBS-before", "OBS-reappeared"],
+                    "hypotheses": [{
+                        "hypothesis_id": "HYP-same", "candidate_refs": ["CAND-before", "CAND-after"],
+                        "compared_observation_refs": ["OBS-before", "OBS-reappeared"],
+                        "relation": "same_instance", "status": "confirmed",
+                        "continuity_cues": ["occlusion_reappearance", "shape", "distinctive_marking", "temporal_order"],
+                        "observation_refs": ["OBS-before", "OBS-reappeared"],
+                        "snapshot_refs": ["SNAP-before", "SNAP-reappeared"],
+                        "rationale": "The notch persists across occlusion while colour changes.",
+                    }],
+                },
+                {
+                    "correspondence_id": "CORR-co-present",
+                    "candidate_refs": ["CAND-after", "CAND-second"],
+                    "compared_observation_refs": ["OBS-reappeared", "OBS-co-present"],
+                    "hypotheses": [{
+                        "hypothesis_id": "HYP-distinct", "candidate_refs": ["CAND-after", "CAND-second"],
+                        "compared_observation_refs": ["OBS-reappeared", "OBS-co-present"],
+                        "relation": "distinct_instances", "status": "confirmed",
+                        "continuity_cues": ["spatial_relationship", "distinctive_marking", "temporal_order"],
+                        "observation_refs": ["OBS-reappeared", "OBS-co-present"],
+                        "snapshot_refs": ["SNAP-co-present"],
+                        "rationale": "Both spheres are simultaneously visible as separate objects.",
+                    }],
+                },
+            ],
+        }), encoding="utf-8")
+        (root / "snapshot" / "manifest.json").write_text(json.dumps({
+            "packet_id": packet_id, "snapshots": manifest_records,
+        }), encoding="utf-8")
+        (root / "dispute.json").write_text('{"status":"none"}', encoding="utf-8")
+
+    def test_temporal_scenario_runs_through_cli_and_report_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "packet"
+            root.mkdir()
+            self._make_temporal_packet(root)
+            report_path = Path(tmp) / "validation-report.json"
+
+            exit_code = main([str(root), "--video", "--json", "--report", str(report_path)])
+
+            self.assertEqual(exit_code, 0)
+            self.assertTrue(report_path.is_file())
+            report = json.loads(report_path.read_text(encoding="utf-8"))[0]
+            self.assertEqual(report["result"], "PASS", report["errors"])
+            self.assertEqual(report["compilation_gate"], "ELIGIBLE")
+            self.assertEqual(report["observation_record_integrity"], "CHECKED")
+            self.assertEqual(report["candidate_lineage_integrity"], "CHECKED")
+            self.assertEqual(report["correspondence_integrity"], "CHECKED")
+            self.assertEqual(report["temporal_change_integrity"], "CHECKED")
+            self.assertEqual(report["assertion_evidence_integrity"], "CHECKED")
+            self.assertEqual(report["evidence_reference_integrity"]["status"], "CHECKED")
+            self.assertEqual(report["checks"]["cross_file_references"], "PASS")
+
+            # The validator checks file integrity, not the visual meaning of pixels.
+            (root / "snapshot" / "objs" / "reappeared.png").write_bytes(b"tampered")
+            tampered = check_packet(root, require_td=True)
+            self.assertEqual(tampered["result"], "FAIL")
+            self.assertEqual(tampered["evidence_reference_integrity"]["status"], "FAIL")
+            self.assertTrue(any("hash mismatch" in error for error in tampered["errors"]))
 
 
 if __name__ == "__main__":
