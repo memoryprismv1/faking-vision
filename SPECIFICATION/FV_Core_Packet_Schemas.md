@@ -111,3 +111,12 @@ Legacy packets were not modified. Upgrading them is a separate `fv upgrade` deci
 - OI `source_entity_refs[]` maps preserved source entities into a merged OI identity without changing their original packet-scoped IDs.
 - The validator checks source manifest references, prevents one source entity from mapping to multiple merged identities, requires confirmed same-instance correspondence before multiple source entities share one merged OI identity, and rejects confirmed distinct-instance endpoints mapped together.
 - These are structural consistency checks only. They do not inspect unavailable source packets or prove that cited visual evidence supports an identity conclusion.
+
+
+## Temporal identity and change evidence
+
+TD change records may carry an entity-relative `property_path`, `before`, `after`, and `observation_refs[]`. Structured property transitions require both values and at least one reference to a declared TD observation. The entity ID on the change remains the persistent identity; a changed property does not create a new entity.
+
+TIR correspondence investigations and their hypotheses may declare `compared_observation_refs[]` to identify the temporal observations whose candidate identities are being compared. These references are distinct from supporting `observation_refs[]`. When compared observations carry candidate IDs, those candidates must be included in the investigation/hypothesis candidate set. Optional `continuity_cues[]` records the observable cue classes considered.
+
+The validator checks the structural links and required fields. It does not assess whether visual evidence proves continuity, change, or distinct identity. Similar appearance is not proof of identity, and changed appearance is not proof of a new instance.
