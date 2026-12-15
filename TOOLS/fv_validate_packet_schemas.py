@@ -100,6 +100,17 @@ def check_packet(packet: Path, validators=None, require_td=False):
     oi = docs.get("OI.json")
     object_ids = {e.get("canonical_id") for e in oi.get("entities", []) if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)} if isinstance(oi, dict) and isinstance(oi.get("entities"), list) else set()
     object_ids.discard(None)
+    inventory_lock = oi.get("inventory_lock") if isinstance(oi, dict) else None
+    if inventory_lock is True:
+        inventory_state = "LOCKED"
+    elif inventory_lock is False or isinstance(inventory_lock, str):
+        inventory_state = "UNLOCKED"
+    elif "inventory_lock" in oi if isinstance(oi, dict) else False:
+        inventory_state = "INVALID"
+    else:
+        inventory_state = "UNDECLARED"
+    evidence_reference_count = 0
+    evidence_reference_errors = []
     if isinstance(oi, dict) and isinstance(oi.get("entities"), list):
         ids = [e.get("canonical_id") for e in oi["entities"] if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)]
         dupes = sorted({x for x in ids if ids.count(x) > 1})
@@ -123,6 +134,9 @@ def check_packet(packet: Path, validators=None, require_td=False):
                     ref_check(rel.get("object"), f"MSRM.scenes[{si}].relationships[{ri}].object")
 
     td = docs.get("TD.json")
+    td_source = td.get("source") if isinstance(td, dict) and isinstance(td.get("source"), dict) else {}
+    source_frame_count = td_source.get("frame_count")
+    source_duration = td_source.get("duration_s")
     if isinstance(td, dict) and isinstance(td.get("timeline"), list):
         previous = {}
         for i, interval in enumerate(td["timeline"]):
@@ -150,8 +164,16 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 first, last = interval["start_frame"], interval["end_frame"]
                 if isinstance(first, int) and not isinstance(first, bool) and isinstance(last, int) and not isinstance(last, bool):
                     for frame in _as_list(interval.get("evidence_frames")):
-                        if isinstance(frame, int) and not isinstance(frame, bool) and not first <= frame <= last:
-                            errors.append(f"TD.timeline[{i}].evidence_frames contains frame {frame} outside [{first}, {last}]")
+                        if isinstance(frame, int) and not isinstance(frame, bool):
+                            if not first <= frame <= last:
+                                message = f"TD.timeline[{i}].evidence_frames contains frame {frame} outside [{first}, {last}]"
+                                errors.append(message)
+                                evidence_reference_errors.append(message)
+                            if isinstance(source_frame_count, int) and not isinstance(source_frame_count, bool) and not 0 <= frame < source_frame_count:
+                                message = f"TD.timeline[{i}].evidence_frames contains frame {frame} outside source frame range [0, {source_frame_count - 1}]"
+                                errors.append(message)
+                                evidence_reference_errors.append(message)
+                            evidence_reference_count += 1
         for ci, change in enumerate(_as_list(td.get("changes"))):
             if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.changes[{ci}]")
 
@@ -179,7 +201,31 @@ def check_packet(packet: Path, validators=None, require_td=False):
             expected = record.get("sha256")
             if isinstance(expected, str):
                 actual = hashlib.sha256(target.read_bytes()).hexdigest()
-                if actual.lower() != expected.lower(): errors.append(f"snapshot manifest hash mismatch for {rel}: expected {expected}, got {actual}")
+                if actual.lower() != expected.lower():
+                    message = f"snapshot manifest hash mismatch for {rel}: expected {expected}, got {actual}"
+                    errors.append(message)
+                    evidence_reference_errors.append(message)
+            source_frame = record.get("source_frame_index")
+            if isinstance(source_frame, int) and not isinstance(source_frame, bool):
+                evidence_reference_count += 1
+                if isinstance(source_frame_count, int) and not isinstance(source_frame_count, bool) and not 0 <= source_frame < source_frame_count:
+                    message = f"snapshot manifest entry {i} source_frame_index {source_frame} is outside source frame range [0, {source_frame_count - 1}]"
+                    errors.append(message)
+                    evidence_reference_errors.append(message)
+            source_time = record.get("source_time_s")
+            if isinstance(source_time, (int, float)) and not isinstance(source_time, bool):
+                evidence_reference_count += 1
+                if isinstance(source_duration, (int, float)) and not isinstance(source_duration, bool) and not 0 <= source_time <= source_duration:
+                    message = f"snapshot manifest entry {i} source_time_s {source_time} is outside source duration [0, {source_duration}]"
+                    errors.append(message)
+                    evidence_reference_errors.append(message)
+            for related_id in _as_list(record.get("related_ids")):
+                if isinstance(related_id, str) and (related_id in object_ids or related_id.startswith("OBJ-") or re.match(r"^PKT-.+-OBJ-", related_id)):
+                    evidence_reference_count += 1
+                    if related_id not in object_ids:
+                        message = f"snapshot manifest entry {i} related_ids references undeclared OI identity {related_id}"
+                        errors.append(message)
+                        evidence_reference_errors.append(message)
 
     provenance = docs.get("packet_provenance.json")
     is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
@@ -188,14 +234,38 @@ def check_packet(packet: Path, validators=None, require_td=False):
 
     dispute = docs.get("dispute.json")
     if isinstance(dispute, dict) and dispute.get("status") in ("none", "resolved"):
-        gate = "ELIGIBLE"
+        dispute_gate = "ELIGIBLE"
     elif isinstance(dispute, dict) and dispute.get("status") == "open":
-        gate = "BLOCKED"
+        dispute_gate = "BLOCKED"
         warnings.append("dispute.json status is open; compilation/rendering is blocked")
     else:
-        gate = "UNRESOLVED"
+        dispute_gate = "UNRESOLVED"
         warnings.append("dispute.json is absent or invalid; compilation readiness cannot be established")
-    if errors: gate = "BLOCKED"
+
+    cross_reference_broken = any("undeclared OI identity" in e for e in errors)
+    if inventory_state == "LOCKED" and cross_reference_broken:
+        inventory_closure = "BROKEN"
+    else:
+        inventory_closure = inventory_state
+    if inventory_state == "UNLOCKED":
+        warnings.append("OI inventory_lock is false or explains that the inventory is not final; compilation is blocked")
+    elif inventory_state in ("UNDECLARED", "INVALID"):
+        warnings.append("OI inventory closure is not explicitly established; compilation readiness is unresolved")
+    evidence_reference_integrity = (
+        "FAIL" if evidence_reference_errors else
+        "CHECKED" if evidence_reference_count else
+        "NOT_ASSESSABLE"
+    )
+    if evidence_reference_integrity == "NOT_ASSESSABLE":
+        warnings.append("No explicit source-frame or snapshot-to-identity references were available for evidence-reference integrity checks")
+    warnings.append("Per-assertion semantic evidence traceability is not assessed: the specification does not define a normalized OI evidence-reference field")
+
+    if errors or dispute_gate == "BLOCKED" or inventory_closure in ("UNLOCKED", "BROKEN"):
+        gate = "BLOCKED"
+    elif dispute_gate == "UNRESOLVED" or inventory_closure in ("UNDECLARED", "INVALID"):
+        gate = "UNRESOLVED"
+    else:
+        gate = "ELIGIBLE"
     checks = {
         "core_packet_files": "FAIL" if any("required core packet file is missing" in e for e in errors) else "PASS",
         "packet_identity": "FAIL" if any("packet_id differs" in e for e in errors) else "PASS",
@@ -203,10 +273,15 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "cross_file_references": "FAIL" if any("undeclared OI identity" in e or "unknown MSRM scene" in e for e in errors) else "PASS",
         "temporal_structure": "FAIL" if any("TD.timeline" in e and ("range" in e or "overlaps" in e or "evidence_frames" in e) for e in errors) else "PASS",
         "snapshot_evidence": "FAIL" if any("snapshot" in e for e in errors) else "PASS",
+        "inventory_closure": inventory_closure,
+        "evidence_reference_integrity": evidence_reference_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
+            "inventory_closure": inventory_closure,
+            "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count,
+                "per_assertion_traceability": "NOT_ASSESSED", "limitation": "No normalized OI evidence-reference field is defined by the current specification."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
 def write_report(reports, destination: Path, packets: list[Path]) -> Path:
