@@ -76,7 +76,7 @@ For a selected video frame, the probe can also emit one machine-checkable TD tim
 
 ```bash
 python TOOLS/fv_source_frame_probe.py path/to/frame.png \
-  --td-source-id SRC-<source-id> --frame-index 298 --region-index 0
+  --td-source-id SRC-01b2c3d4e5 --frame-index 298 --region-index 0
 ```
 
 Supply the exact `TD.source.source_id` and zero-based source frame index. The region index selects one measured proposal because the current TD specification defines one structured observation payload per timeline interval; do not create overlapping intervals for multiple regions in the same frame. Unselected proposals remain measurements, not packet observations. The emitted interval uses source-pixel coordinates (mapped back from any working-image downscale), carries the frame in `evidence_frames[]`, and is marked unresolved/not committed. It does not assign an OI identity or candidate. The operator must assess the region and integrate supported observations into the packet; the output is an interval fragment, not a complete TD.json file.
