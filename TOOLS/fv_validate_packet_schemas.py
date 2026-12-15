@@ -871,6 +871,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "observation_record_integrity": observation_record_integrity,
             "candidate_lineage_integrity": candidate_lineage_integrity,
             "correspondence_integrity": correspondence_integrity,
+            "temporal_change_integrity": checks["temporal_change_integrity"],
             "cross_packet_identity_integrity": cross_packet_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
