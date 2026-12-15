@@ -39,7 +39,9 @@ pip install -r TOOLS/requirements.txt
 python TOOLS/fv_validate_packet_schemas.py examples/videos/Duckling_preening_81313 --video
 ```
 
-This checks every packet file that has a schema, including provenance and viewpoint. It is a schema check only: cross-references between files, evidence and FV semantics remain the job of `fv validate`. Unit tests: `TOOLS/test_fv_core_packet_schemas.py` (spec minimal examples pass, rules are enforced, the duckling example passes).
+This checks every present packet file that has a schema, including provenance and viewpoint, and performs bounded structural checks across files. It checks packet-ID agreement, OI identity uniqueness, selected MSRM/TD references, TD interval ordering and evidence-frame bounds, snapshot file existence and SHA-256 hashes, and the video TD requirement. An open dispute blocks the compilation gate; an absent/invalid dispute state leaves that gate unresolved.
+
+This is not a complete implementation of `fv validate`, does not establish visual truth, and does not perform an independent audit. A schema/structural failure—especially on a legacy packet—is not by itself proof of FV semantic invalidity. The validator never edits or upgrades packets. Unit tests: `TOOLS/test_fv_core_packet_schemas.py`; CI runs them on Python 3.11, 3.12 and 3.13 and validates the Duckling video example.
 
 ## Test against repository examples (2026-11-26)
 
