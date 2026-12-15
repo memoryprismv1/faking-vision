@@ -70,6 +70,63 @@ class CrossFileTests(unittest.TestCase):
             }))
             self.assertTrue(any("TD.json is required" in e for e in check_packet(root)["errors"]))
 
+    def test_explicitly_unlocked_inventory_blocks_compilation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["inventory_lock"]=False
+            (root/"OI.json").write_text(json.dumps(oi))
+            report=check_packet(root)
+            self.assertEqual(report["inventory_closure"], "UNLOCKED")
+            self.assertEqual(report["compilation_gate"], "BLOCKED")
+
+    def test_missing_inventory_lock_leaves_compilation_unresolved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            report=check_packet(root)
+            self.assertEqual(report["inventory_closure"], "UNDECLARED")
+            self.assertEqual(report["compilation_gate"], "UNRESOLVED")
+
+    def test_locked_inventory_with_broken_reference_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["inventory_lock"]=True
+            (root/"OI.json").write_text(json.dumps(oi))
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["visible"]=["PKT-test-OBJ-missing"]
+            (root/"TD.json").write_text(json.dumps(td))
+            report=check_packet(root)
+            self.assertEqual(report["inventory_closure"], "BROKEN")
+            self.assertEqual(report["compilation_gate"], "BLOCKED")
+
+    def test_evidence_reference_integrity_checks_snapshot_links_and_source_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test","frame_count":25,"duration_s":1.0}
+            (root/"TD.json").write_text(json.dumps(td))
+            asset=root/"snapshot"/"objs"/"evidence.jpg"
+            asset.write_bytes(b"source evidence")
+            (root/"snapshot"/"manifest.json").write_text(json.dumps({
+                "snapshots":[{
+                    "snapshot_id":"SNAP-test","path":"snapshot/objs/evidence.jpg",
+                    "source_frame_index":25,"source_time_s":2.0,
+                    "related_ids":["PKT-test-OBJ-missing"]
+                }]
+            }))
+            report=check_packet(root)
+            self.assertEqual(report["evidence_reference_integrity"]["status"], "FAIL")
+            self.assertTrue(any("outside source frame range" in e for e in report["errors"]))
+            self.assertTrue(any("outside source duration" in e for e in report["errors"]))
+            self.assertTrue(any("related_ids references undeclared OI identity" in e for e in report["errors"]))
+
+    def test_per_assertion_traceability_is_not_overclaimed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            report=check_packet(root)
+            self.assertEqual(report["evidence_reference_integrity"]["per_assertion_traceability"], "NOT_ASSESSED")
+
     def test_open_dispute_blocks_without_mutation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
