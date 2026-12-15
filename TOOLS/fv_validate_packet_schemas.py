@@ -168,6 +168,8 @@ def check_packet(packet: Path, validators=None, require_td=False):
     observation_snapshot_refs = []
     observation_candidate_refs = []
     seen_observation_ids = set()
+    observation_candidate_by_id = {}
+    temporal_change_records = []
     if isinstance(td, dict) and isinstance(td.get("timeline"), list):
         previous = {}
         for i, interval in enumerate(td["timeline"]):
@@ -196,6 +198,9 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 else:
                     observation_record_count += 1
                     obs_where = f"TD.timeline[{i}].observation"
+                    candidate_ref = observation.get("candidate_id")
+                    if isinstance(candidate_ref, str):
+                        observation_candidate_by_id[observation_id] = candidate_ref
                     if observation.get("source_id") != source_id:
                         message = f"{obs_where}.source_id does not match TD.source.source_id"
                         errors.append(message)
@@ -229,7 +234,10 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 for value in state:
                     if value != "scene": ref_check(value, f"TD.timeline[{i}].state")
             for ci, change in enumerate(_as_list(interval.get("changes"))):
-                if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.timeline[{i}].changes[{ci}]")
+                if isinstance(change, dict):
+                    where = f"TD.timeline[{i}].changes[{ci}]"
+                    ref_check(change.get("id", change.get("entity_id")), where)
+                    temporal_change_records.append((change, where))
             if "start_frame" in interval and "end_frame" in interval:
                 first, last = interval["start_frame"], interval["end_frame"]
                 if isinstance(first, int) and not isinstance(first, bool) and isinstance(last, int) and not isinstance(last, bool):
@@ -245,7 +253,10 @@ def check_packet(packet: Path, validators=None, require_td=False):
                                 evidence_reference_errors.append(message)
                             evidence_reference_count += 1
         for ci, change in enumerate(_as_list(td.get("changes"))):
-            if isinstance(change, dict): ref_check(change.get("id", change.get("entity_id")), f"TD.changes[{ci}]")
+            if isinstance(change, dict):
+                where = f"TD.changes[{ci}]"
+                ref_check(change.get("id", change.get("entity_id")), where)
+                temporal_change_records.append((change, where))
 
     # Manifest paths must stay inside the packet; files and declared hashes must resolve.
     manifest = docs.get("snapshot/manifest.json")
@@ -328,6 +339,28 @@ def check_packet(packet: Path, validators=None, require_td=False):
         for record in _as_list(manifest.get("snapshots") if isinstance(manifest, dict) else None)
         if isinstance(record, dict) and isinstance(record.get("snapshot_id"), str)
     }
+    temporal_change_errors = []
+    temporal_change_reference_count = 0
+    for change, where in temporal_change_records:
+        structured = any(key in change for key in ("property_path", "before", "after", "observation_refs"))
+        if not structured:
+            continue
+        if "property_path" in change:
+            if not isinstance(change.get("property_path"), str) or not change["property_path"].startswith("/"):
+                message = f"{where}.property_path must be an entity-relative JSON Pointer"
+                errors.append(message); temporal_change_errors.append(message)
+            if "before" not in change or "after" not in change:
+                message = f"{where} structured property change requires both before and after values"
+                errors.append(message); temporal_change_errors.append(message)
+        refs = _as_list(change.get("observation_refs"))
+        if not refs:
+            message = f"{where} structured temporal change requires observation_refs"
+            errors.append(message); temporal_change_errors.append(message)
+        for ref in refs:
+            temporal_change_reference_count += 1
+            if not isinstance(ref, str) or ref not in observation_ids:
+                message = f"{where}.observation_refs references unknown TD observation_id {ref}"
+                errors.append(message); temporal_change_errors.append(message)
     for snapshot_ref, where in observation_snapshot_refs:
         if snapshot_ref not in snapshot_ids:
             message = f"{where} references unknown snapshot_id {snapshot_ref}"
@@ -502,6 +535,19 @@ def check_packet(packet: Path, validators=None, require_td=False):
             if not isinstance(candidate_ref, str) or candidate_ref not in candidate_ids:
                 message = f"{where}.candidate_refs references unknown TIR candidate_id {candidate_ref}"
                 errors.append(message); correspondence_errors.append(message)
+        compared_observations = _as_list(investigation.get("compared_observation_refs"))
+        if "compared_observation_refs" in investigation:
+            if len(compared_observations) < 2 or len(set(x for x in compared_observations if isinstance(x, str))) != len(compared_observations):
+                message = f"{where}.compared_observation_refs must contain at least two unique observation IDs"
+                errors.append(message); correspondence_errors.append(message)
+            for observation_ref in compared_observations:
+                correspondence_reference_count += 1
+                if not isinstance(observation_ref, str) or observation_ref not in observation_ids:
+                    message = f"{where}.compared_observation_refs references unknown TD observation_id {observation_ref}"
+                    errors.append(message); correspondence_errors.append(message)
+                elif observation_ref in observation_candidate_by_id and observation_candidate_by_id[observation_ref] not in investigation_candidates:
+                    message = f"{where}.compared_observation_refs includes observation {observation_ref} whose candidate is outside candidate_refs"
+                    errors.append(message); correspondence_errors.append(message)
         for hi, hypothesis in enumerate(hypotheses):
             if not isinstance(hypothesis, dict):
                 continue
@@ -524,6 +570,19 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 elif candidate_ref not in investigation_candidates:
                     message = f"{hwhere}.candidate_refs candidate {candidate_ref} is outside its investigation candidate_refs"
                     errors.append(message); correspondence_errors.append(message)
+            compared = _as_list(hypothesis.get("compared_observation_refs"))
+            if "compared_observation_refs" in hypothesis:
+                if len(compared) < 2 or len(set(x for x in compared if isinstance(x, str))) != len(compared):
+                    message = f"{hwhere}.compared_observation_refs must contain at least two unique observation IDs"
+                    errors.append(message); correspondence_errors.append(message)
+                for observation_ref in compared:
+                    correspondence_reference_count += 1
+                    if not isinstance(observation_ref, str) or observation_ref not in observation_ids:
+                        message = f"{hwhere}.compared_observation_refs references unknown TD observation_id {observation_ref}"
+                        errors.append(message); correspondence_errors.append(message)
+                    elif observation_ref in observation_candidate_by_id and observation_candidate_by_id[observation_ref] not in refs:
+                        message = f"{hwhere}.compared_observation_refs includes observation {observation_ref} whose candidate is outside hypothesis candidate_refs"
+                        errors.append(message); correspondence_errors.append(message)
             for field in ("observation_refs", "snapshot_refs"):
                 valid_ids = observation_ids if field == "observation_refs" else snapshot_ids
                 for evidence_ref in _as_list(hypothesis.get(field)):
@@ -804,6 +863,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "cross_packet_identity_integrity": cross_packet_integrity,
         "compilation_gate": gate,
     }
+    checks["temporal_change_integrity"] = "FAIL" if temporal_change_errors else ("CHECKED" if temporal_change_reference_count else "NOT_ASSESSABLE")
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
