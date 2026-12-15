@@ -591,6 +591,155 @@ def check_packet(packet: Path, validators=None, require_td=False):
     if correspondence_integrity == "NOT_ASSESSABLE":
         warnings.append("No structured TIR correspondence hypotheses were available for reference and consistency checks")
 
+    # Cross-packet identity continuity. TIR declares source packet inventories;
+    # OI source_entity_refs maps preserved source identities into this merged packet.
+    cross_packet_errors = []
+    cross_packet_structured_count = 0
+    cross_packet_source_count = 0
+    source_packet_records = _as_list(tir.get("source_packets") if isinstance(tir, dict) else None)
+    source_packet_entities = {}
+    source_packet_ids = set()
+    current_packet_id = next(iter(pids.values()), None)
+    for si, source in enumerate(source_packet_records):
+        if not isinstance(source, dict):
+            continue
+        spid = source.get("packet_id")
+        if not isinstance(spid, str):
+            message = f"TIR.source_packets[{si}] has no valid packet_id"
+            errors.append(message); cross_packet_errors.append(message)
+            continue
+        cross_packet_source_count += 1
+        if spid == current_packet_id:
+            message = f"TIR.source_packets[{si}] references the merged packet itself"
+            errors.append(message); cross_packet_errors.append(message)
+        if spid in source_packet_ids:
+            message = f"TIR.source_packets repeats packet_id {spid}"
+            errors.append(message); cross_packet_errors.append(message)
+        source_packet_ids.add(spid)
+        entity_ids = _as_list(source.get("entity_ids"))
+        if len([x for x in entity_ids if isinstance(x, str)]) != len(entity_ids) or len(set(x for x in entity_ids if isinstance(x, str))) != len(entity_ids):
+            message = f"TIR.source_packets[{si}].entity_ids must contain unique string canonical IDs"
+            errors.append(message); cross_packet_errors.append(message)
+        source_packet_entities[spid] = set(x for x in entity_ids if isinstance(x, str))
+    def source_ref_key(ref):
+        if not isinstance(ref, dict) or not isinstance(ref.get("packet_id"), str) or not isinstance(ref.get("canonical_id"), str):
+            return None
+        return (ref["packet_id"], ref["canonical_id"])
+    def check_source_ref(ref, where):
+        key = source_ref_key(ref)
+        if key is None:
+            message = f"{where} must contain string packet_id and canonical_id"
+        elif key[0] not in source_packet_entities:
+            message = f"{where} references undeclared source packet {key[0]}"
+        elif key[1] not in source_packet_entities[key[0]]:
+            message = f"{where} references undeclared source entity {key[1]} in packet {key[0]}"
+        else:
+            return key
+        errors.append(message); cross_packet_errors.append(message)
+        return None
+    cross_same_pairs = []
+    cross_distinct_pairs = []
+    cross_hypothesis_ids = set()
+    cross_correspondence_ids = set()
+    for ci, investigation in enumerate(_as_list(tir.get("cross_packet_correspondence") if isinstance(tir, dict) else None)):
+        if not isinstance(investigation, dict):
+            continue
+        cross_packet_structured_count += 1
+        where = f"TIR.cross_packet_correspondence[{ci}]"
+        cid = investigation.get("correspondence_id")
+        if isinstance(cid, str):
+            if cid in cross_correspondence_ids:
+                message = f"{where} repeats correspondence_id {cid}"
+                errors.append(message); cross_packet_errors.append(message)
+            cross_correspondence_ids.add(cid)
+        declared = [check_source_ref(ref, f"{where}.source_entity_refs[{ri}]") for ri, ref in enumerate(_as_list(investigation.get("source_entity_refs")))]
+        declared = [key for key in declared if key is not None]
+        if len(declared) < 2 or len(set(declared)) != len(declared):
+            message = f"{where}.source_entity_refs must contain at least two unique declared source entities"
+            errors.append(message); cross_packet_errors.append(message)
+        for hi, hypothesis in enumerate(_as_list(investigation.get("hypotheses"))):
+            if not isinstance(hypothesis, dict):
+                continue
+            hwhere = f"{where}.hypotheses[{hi}]"
+            hid = hypothesis.get("hypothesis_id")
+            if isinstance(hid, str):
+                if hid in cross_hypothesis_ids:
+                    message = f"{hwhere} repeats hypothesis_id {hid}"
+                    errors.append(message); cross_packet_errors.append(message)
+                cross_hypothesis_ids.add(hid)
+            refs = [check_source_ref(ref, f"{hwhere}.source_entity_refs[{ri}]") for ri, ref in enumerate(_as_list(hypothesis.get("source_entity_refs")))]
+            refs = [key for key in refs if key is not None]
+            if len(refs) < 2 or len(set(refs)) != len(refs):
+                message = f"{hwhere}.source_entity_refs must contain at least two unique declared source entities"
+                errors.append(message); cross_packet_errors.append(message)
+            if any(ref not in declared for ref in refs):
+                message = f"{hwhere}.source_entity_refs contains an entity outside its investigation"
+                errors.append(message); cross_packet_errors.append(message)
+            if hypothesis.get("status") == "confirmed" and hypothesis.get("relation") in ("same_instance", "distinct_instances") and len(refs) >= 2:
+                pairs = [(refs[i], refs[j]) for i in range(len(refs)) for j in range(i+1, len(refs))]
+                target = cross_same_pairs if hypothesis["relation"] == "same_instance" else cross_distinct_pairs
+                target.extend((tuple(sorted(pair)), hwhere) for pair in pairs)
+    for pair, same_where in cross_same_pairs:
+        for distinct_pair, distinct_where in cross_distinct_pairs:
+            if pair == distinct_pair:
+                message = f"{same_where} and {distinct_where} make contradictory confirmed cross-packet identity claims for {pair}"
+                errors.append(message); cross_packet_errors.append(message)
+    parent = { (pid, eid):(pid, eid) for pid, ids in source_packet_entities.items() for eid in ids }
+    def cross_root(value):
+        while value in parent and parent[value] != value:
+            parent[value] = parent[parent[value]]
+            value = parent[value]
+        return value
+    for pair, _ in cross_same_pairs:
+        a, b = pair
+        ra, rb = cross_root(a), cross_root(b)
+        if ra != rb:
+            parent[rb] = ra
+    for pair, where in cross_distinct_pairs:
+        if cross_root(pair[0]) == cross_root(pair[1]):
+            message = f"{where} contradicts a transitive confirmed same_instance cross-packet chain"
+            errors.append(message); cross_packet_errors.append(message)
+    source_entity_mappings = {}
+    for ei, entity in enumerate(_as_list(oi.get("entities") if isinstance(oi, dict) else None)):
+        if not isinstance(entity, dict):
+            continue
+        target_id = entity.get("canonical_id")
+        for ri, ref in enumerate(_as_list(entity.get("source_entity_refs"))):
+            key = check_source_ref(ref, f"OI.entities[{ei}].source_entity_refs[{ri}]")
+            if key is None:
+                continue
+            if key in source_entity_mappings and source_entity_mappings[key] != target_id:
+                message = f"OI source entity {key} maps to multiple merged OI identities"
+                errors.append(message); cross_packet_errors.append(message)
+            source_entity_mappings[key] = target_id
+    for pair, where in cross_same_pairs:
+        mapped = {source_entity_mappings[ref] for ref in pair if ref in source_entity_mappings}
+        if len(mapped) > 1:
+            message = f"{where} confirms same_instance but source entities map to different merged OI identities"
+            errors.append(message); cross_packet_errors.append(message)
+    for pair, where in cross_distinct_pairs:
+        a, b = (source_entity_mappings.get(ref) for ref in pair)
+        if a is not None and a == b:
+            message = f"{where} confirms distinct_instances but source entities map to the same merged OI identity"
+            errors.append(message); cross_packet_errors.append(message)
+    for ei, entity in enumerate(_as_list(oi.get("entities") if isinstance(oi, dict) else None)):
+        refs = [source_ref_key(ref) for ref in _as_list(entity.get("source_entity_refs") if isinstance(entity, dict) else None)]
+        refs = [ref for ref in refs if ref is not None]
+        if len(refs) > 1:
+            for i in range(len(refs)):
+                for j in range(i+1, len(refs)):
+                    pair = tuple(sorted((refs[i], refs[j])))
+                    if pair not in {p for p, _ in cross_same_pairs}:
+                        message = f"OI.entities[{ei}] combines source entities {pair} without a confirmed same_instance hypothesis"
+                        errors.append(message); cross_packet_errors.append(message)
+    cross_packet_integrity = (
+        "FAIL" if cross_packet_errors else
+        "CHECKED" if cross_packet_structured_count or cross_packet_source_count else
+        "NOT_ASSESSABLE"
+    )
+    if cross_packet_integrity == "NOT_ASSESSABLE":
+        warnings.append("No cross-packet source manifest or correspondence records were available")
+
     provenance = docs.get("packet_provenance.json")
     is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
     if (require_td or is_video) and "TD.json" not in docs:
@@ -643,6 +792,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "packet_identity": "FAIL" if any("packet_id differs" in e for e in errors) else "PASS",
         "inventory_identity": "FAIL" if any("OI canonical_id" in e for e in errors) else "PASS",
         "cross_file_references": "FAIL" if any("undeclared OI identity" in e or "unknown MSRM scene" in e for e in errors) else "PASS",
+        "cross_packet_identity": cross_packet_integrity,
         "temporal_structure": "FAIL" if any("TD.timeline" in e and ("range" in e or "overlaps" in e or "evidence_frames" in e) for e in errors) else "PASS",
         "snapshot_evidence": "FAIL" if any("snapshot" in e for e in errors) else "PASS",
         "inventory_closure": inventory_closure,
@@ -651,6 +801,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "observation_record_integrity": observation_record_integrity,
         "candidate_lineage_integrity": candidate_lineage_integrity,
         "correspondence_integrity": correspondence_integrity,
+        "cross_packet_identity_integrity": cross_packet_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
@@ -660,6 +811,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "observation_record_integrity": observation_record_integrity,
             "candidate_lineage_integrity": candidate_lineage_integrity,
             "correspondence_integrity": correspondence_integrity,
+            "cross_packet_identity_integrity": cross_packet_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
