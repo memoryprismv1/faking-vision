@@ -494,7 +494,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             errors.append(message); correspondence_errors.append(message)
         correspondence_ids.add(corr_id)
         investigation_candidates = _as_list(investigation.get("candidate_refs"))
-        if len(investigation_candidates) < 2 or len(set(x for x in investigation_candidates if isinstance(x, str))) != len(investigation_candidates):
+        if len(investigation_candidates) < 2 or len([x for x in investigation_candidates if isinstance(x, str)]) != len(investigation_candidates) or len(set(x for x in investigation_candidates if isinstance(x, str))) != len(investigation_candidates):
             message = f"{where}.candidate_refs must contain at least two unique candidate IDs"
             errors.append(message); correspondence_errors.append(message)
         for candidate_ref in investigation_candidates:
@@ -513,7 +513,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
                     errors.append(message); correspondence_errors.append(message)
                 hypothesis_ids.add(hid)
             refs = _as_list(hypothesis.get("candidate_refs"))
-            if len(refs) < 2 or len(set(x for x in refs if isinstance(x, str))) != len(refs):
+            if len(refs) < 2 or len([x for x in refs if isinstance(x, str)]) != len(refs) or len(set(x for x in refs if isinstance(x, str))) != len(refs):
                 message = f"{hwhere}.candidate_refs must contain at least two unique candidate IDs"
                 errors.append(message); correspondence_errors.append(message)
             for candidate_ref in refs:
@@ -528,7 +528,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 valid_ids = observation_ids if field == "observation_refs" else snapshot_ids
                 for evidence_ref in _as_list(hypothesis.get(field)):
                     correspondence_reference_count += 1
-                    if evidence_ref not in valid_ids:
+                    if not isinstance(evidence_ref, str) or evidence_ref not in valid_ids:
                         message = f"{hwhere}.{field} references unknown {('observation_id' if field == 'observation_refs' else 'snapshot_id')} {evidence_ref}"
                         errors.append(message); correspondence_errors.append(message)
             for ei, component in enumerate(_as_list(hypothesis.get("component_evidence"))):
@@ -539,14 +539,15 @@ def check_packet(packet: Path, validators=None, require_td=False):
                     valid_ids = observation_ids if field == "observation_refs" else snapshot_ids
                     for evidence_ref in _as_list(component.get(field)):
                         correspondence_reference_count += 1
-                        if evidence_ref not in valid_ids:
+                        if not isinstance(evidence_ref, str) or evidence_ref not in valid_ids:
                             message = f"{cwhere}.{field} references unknown {('observation_id' if field == 'observation_refs' else 'snapshot_id')} {evidence_ref}"
                             errors.append(message); correspondence_errors.append(message)
             if hypothesis.get("status") == "confirmed":
                 relation = hypothesis.get("relation")
-                if relation in ("same_instance", "distinct_instances") and len(refs) == 2 and all(isinstance(x, str) for x in refs):
-                    pair = tuple(sorted(refs))
-                    (confirmed_same_pairs if relation == "same_instance" else confirmed_distinct_pairs).append((pair, hwhere))
+                if relation in ("same_instance", "distinct_instances") and len(refs) >= 2 and all(isinstance(x, str) for x in refs):
+                    pairs = [(refs[i], refs[j]) for i in range(len(refs)) for j in range(i + 1, len(refs))]
+                    target = confirmed_same_pairs if relation == "same_instance" else confirmed_distinct_pairs
+                    target.extend((tuple(sorted(pair)), hwhere) for pair in pairs)
     for pair, same_where in confirmed_same_pairs:
         for distinct_pair, distinct_where in confirmed_distinct_pairs:
             if pair == distinct_pair:
@@ -555,8 +556,8 @@ def check_packet(packet: Path, validators=None, require_td=False):
     # Union confirmed same-instance pairs to detect transitive contradictions.
     parent = {candidate_id: candidate_id for candidate_id in candidate_ids}
     def candidate_root(value):
-        while parent.get(value, value) != value:
-            parent[value] = parent.get(parent[value], parent[parent[value]])
+        while value in parent and parent[value] != value:
+            parent[value] = parent[parent[value]]
             value = parent[value]
         return value
     for pair, _ in confirmed_same_pairs:
