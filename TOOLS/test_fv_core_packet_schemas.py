@@ -126,6 +126,22 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(report["result"], "FAIL")
             self.assertTrue(any("TD.json:" in e for e in report["errors"]))
 
+
+    def test_unhashable_invalid_identifier_types_do_not_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"][0]["canonical_id"]=["not","an","id"]
+            (root/"OI.json").write_text(json.dumps(oi))
+            td=json.loads((root/"TD.json").read_text())
+            td["timeline"][0]["scene_id"]=["not","a","scene"]
+            (root/"TD.json").write_text(json.dumps(td))
+            manifest=root/"snapshot"/"manifest.json"
+            manifest.write_text(json.dumps({"snapshots":[{"snapshot_id":["bad"],"path":"snapshot/objs/missing.jpg"}]}))
+            report=check_packet(root)
+            self.assertEqual(report["result"], "FAIL")
+            self.assertTrue(any("OI.json:" in e for e in report["errors"]))
+
     def test_snapshot_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
