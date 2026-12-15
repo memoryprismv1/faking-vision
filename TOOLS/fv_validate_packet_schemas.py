@@ -158,6 +158,15 @@ def check_packet(packet: Path, validators=None, require_td=False):
     td_source = td.get("source") if isinstance(td, dict) and isinstance(td.get("source"), dict) else {}
     source_frame_count = td_source.get("frame_count")
     source_duration = td_source.get("duration_s")
+    source_id = td_source.get("source_id")
+    source_dimensions = td_source.get("dimensions")
+    dimension_match = re.fullmatch(r"\\s*(\\d+)\\s*[xX]\\s*(\\d+)\\s*", source_dimensions) if isinstance(source_dimensions, str) else None
+    source_width, source_height = (int(dimension_match.group(1)), int(dimension_match.group(2))) if dimension_match else (None, None)
+    observation_record_count = 0
+    observation_record_legacy_count = 0
+    observation_record_errors = []
+    observation_snapshot_refs = []
+    seen_observation_ids = set()
     if isinstance(td, dict) and isinstance(td.get("timeline"), list):
         previous = {}
         for i, interval in enumerate(td["timeline"]):
@@ -173,6 +182,42 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 previous[kind] = (end, i)
             if isinstance(interval.get("scene_id"), str) and scene_ids and interval["scene_id"] not in scene_ids:
                 errors.append(f"TD.timeline[{i}].scene_id references unknown MSRM scene {interval['scene_id']}")
+            observation_id = interval.get("observation_id")
+            if isinstance(observation_id, str):
+                if observation_id in seen_observation_ids:
+                    message = f"TD.timeline[{i}] repeats observation_id {observation_id}"
+                    errors.append(message)
+                    observation_record_errors.append(message)
+                seen_observation_ids.add(observation_id)
+                observation = interval.get("observation")
+                if not isinstance(observation, dict):
+                    observation_record_legacy_count += 1
+                else:
+                    observation_record_count += 1
+                    obs_where = f"TD.timeline[{i}].observation"
+                    if observation.get("source_id") != source_id:
+                        message = f"{obs_where}.source_id does not match TD.source.source_id"
+                        errors.append(message)
+                        observation_record_errors.append(message)
+                    region = observation.get("region")
+                    if isinstance(region, dict) and all(k in region for k in ("x", "y", "width", "height")):
+                        x, y, width, height = (region.get(k) for k in ("x", "y", "width", "height"))
+                        values_ok = all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (x, y, width, height))
+                        if values_ok:
+                            if region.get("coordinate_space") == "normalized":
+                                max_x = max_y = 1.0
+                            else:
+                                max_x, max_y = source_width, source_height
+                            if max_x is None or max_y is None:
+                                message = f"{obs_where}.region cannot be bounded because TD.source.dimensions is missing or malformed"
+                                warnings.append(message)
+                            elif x + width > max_x or y + height > max_y:
+                                message = f"{obs_where}.region bounding box exceeds {region.get('coordinate_space')} source bounds"
+                                errors.append(message)
+                                observation_record_errors.append(message)
+                    for snapshot_ref in _as_list(observation.get("snapshot_refs")):
+                        if isinstance(snapshot_ref, str):
+                            observation_snapshot_refs.append((snapshot_ref, f"{obs_where}.snapshot_refs"))
             for field in ("visible", "off_screen", "occluded"):
                 for value in _as_list(interval.get(field)): ref_check(value, f"TD.timeline[{i}].{field}")
             state = interval.get("state")
@@ -266,6 +311,23 @@ def check_packet(packet: Path, validators=None, require_td=False):
                         message = f"snapshot manifest entry {i} related_ids references undeclared OI identity {related_id}"
                         errors.append(message)
                         evidence_reference_errors.append(message)
+
+    for snapshot_ref, where in observation_snapshot_refs:
+        if snapshot_ref not in snapshot_ids:
+            message = f"{where} references unknown snapshot_id {snapshot_ref}"
+            errors.append(message)
+            observation_record_errors.append(message)
+
+    observation_record_integrity = (
+        "FAIL" if observation_record_errors else
+        "PARTIAL" if observation_record_count and observation_record_legacy_count else
+        "CHECKED" if observation_record_count else
+        "NOT_ASSESSABLE"
+    )
+    if observation_record_legacy_count:
+        warnings.append(f"{observation_record_legacy_count} TD observation interval(s) use the legacy unstructured form")
+    if observation_record_integrity == "NOT_ASSESSABLE":
+        warnings.append("No structured TD observation records were available for field-level checks")
 
     # OI assertion evidence is an explicit, additive map from a claim path to
     # preserved TD observations and/or snapshot records. This checks links only.
@@ -375,12 +437,14 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "inventory_closure": inventory_closure,
         "evidence_reference_integrity": evidence_reference_integrity,
         "assertion_evidence_integrity": assertion_evidence_integrity,
+        "observation_record_integrity": observation_record_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "inventory_closure": inventory_closure,
             "assertion_evidence_integrity": assertion_evidence_integrity,
+            "observation_record_integrity": observation_record_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
