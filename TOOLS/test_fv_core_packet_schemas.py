@@ -99,6 +99,33 @@ class CrossFileTests(unittest.TestCase):
             }))
             self.assertTrue(any("hash mismatch" in e for e in check_packet(root)["errors"]))
 
+
+    def test_invalid_timecodes_are_rejected(self):
+        from TOOLS.fv_validate_packet_schemas import parse_time
+        self.assertIsNone(parse_time("00:60"))
+        self.assertIsNone(parse_time("01:60:00"))
+        self.assertIsNone(parse_time(float("nan")))
+        self.assertIsNone(parse_time(float("inf")))
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"OI.json").write_text('{"entities":[],"entities":[]}', encoding="utf-8")
+            report=check_packet(root)
+            self.assertTrue(any("duplicate JSON object key" in e for e in report["errors"]))
+
+    def test_malformed_frame_types_do_not_crash_validator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            d=json.loads((root/"TD.json").read_text())
+            d["timeline"][0]["start_frame"]="zero"
+            d["timeline"][0]["evidence_frames"]=None
+            d["timeline"][0]["visible"]=None
+            (root/"TD.json").write_text(json.dumps(d))
+            report=check_packet(root)
+            self.assertEqual(report["result"], "FAIL")
+            self.assertTrue(any("TD.json:" in e for e in report["errors"]))
+
     def test_snapshot_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
