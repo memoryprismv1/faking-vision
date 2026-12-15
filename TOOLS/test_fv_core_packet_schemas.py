@@ -745,6 +745,9 @@ class CrossFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); self.make_packet(root)
             td=json.loads((root/"TD.json").read_text())
+            oi=json.loads((root/"OI.json").read_text())
+            oi["entities"].append({"canonical_id":"PKT-test-OBJ-b2","properties":{},"uncertainty":[]})
+            (root/"OI.json").write_text(json.dumps(oi),encoding="utf-8")
             td["source"]={"source_id":"SRC-test"}
             td["timeline"][0].update({
                 "start_s":0,"end_s":1,"start_frame":0,"end_frame":24,
