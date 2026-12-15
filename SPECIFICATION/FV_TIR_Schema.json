@@ -109,11 +109,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "open",
-              "concluded",
-              "inconclusive"
-            ]
+            "description": "Legacy free-form outcome text; retained for backward compatibility."
           },
           "hypotheses": {
             "type": "array",
@@ -219,6 +215,14 @@
                 }
               }
             }
+          },
+          "investigation_status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "concluded",
+              "inconclusive"
+            ]
           }
         }
       }
