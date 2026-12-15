@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_Snapshot_Manifest_Schema.json",
+  "title": "FV Snapshot manifest (snapshot/manifest.json)",
+  "description": "Draft. Optional manifest of preserved visual evidence (spec 8.7). Paths are limited to the permitted subfolders, with no nesting.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "path"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          }
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "snapshot_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^snapshot/(verification|objs|disputes)/[^/]+$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^snapshot/(verification|objs|disputes)/[^/]+$"
+          },
+          "source_frame_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_time_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Preserved source evidence vs. highlighted analytical crop; a highlight never replaces the source crop."
+          },
+          "related_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    }
+  }
+}

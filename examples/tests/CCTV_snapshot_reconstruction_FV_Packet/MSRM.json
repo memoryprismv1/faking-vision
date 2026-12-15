@@ -1,0 +1,85 @@
+{
+  "packet_id": "PKT-4d225b2b4c",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "coordinate_note": "Image-relative within each camera view. The stills appear to come from one camera whose view changes (pan/tilt/zoom); positions are not comparable across views.",
+  "scenes": [
+    {
+      "scene_id": "SCN-a06a488a47",
+      "viewpoint_id": "VP-9dc5b3ae42",
+      "background": {
+        "description": "Outdoor parking lot(s) under partly cloudy sky; painted bays, grass islands, trees, a lattice utility tower, a background access road and low buildings.",
+        "camera_views": {
+          "A": "elevated wide view over a parking lot; lattice utility tower upper left; trees, background access road and buildings",
+          "A2": "wide view shifted right with white trucks (frames 76-77)",
+          "B": "lower-angle wide view toward trees and parked cars (frame 78)",
+          "C": "tight view of empty parking bays and a tree",
+          "D": "tight view of a pole with placards on a grass island, painted bays, road and hedge",
+          "E": "close-up of the two placards on the pole",
+          "G": "wide view with a tall utility tower and dark foreground rows (frames 134-145)",
+          "H": "wide view over many rows of parked vehicles (frames 146-210)"
+        },
+        "graphic_layer": "Every still is framed by a dark panel with a header (packet label and 'SOURCE t=' time), a caption strip at the bottom and the note 'SAMPLED · NO INTERPOLATION'. Burned-in camera text 'ID:001' appears bottom-right in the stills; a numeric readout appears bottom-left in some views."
+      },
+      "entities": [
+        {
+          "id": "PKT-4d225b2b4c-OBJ-3e3c8cc000",
+          "position": "fills the lower two-thirds of view A"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-4d2fbc7313",
+          "position": "background road, upper centre-right of view A"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-83dcf181fd",
+          "position": "view A, walking down an aisle from upper centre toward the lower centre"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-2dfdf07bff",
+          "position": "view A, middle aisle, right then centre-left"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-c2fc0b5c2a",
+          "position": "view A, background access road, left to right"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-cbf6213488",
+          "position": "centre of views D and E"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-9a43b623b7",
+          "position": "fills view H"
+        },
+        {
+          "id": "PKT-4d225b2b4c-OBJ-43468b6965",
+          "position": "view H, middle-left"
+        }
+      ],
+      "relationships": [
+        {
+          "subject": "PKT-4d225b2b4c-OBJ-83dcf181fd",
+          "relation": "occluded by",
+          "object": "red SUV (part of parked group, view A foreground)",
+          "status": "confirmed"
+        },
+        {
+          "subject": "PKT-4d225b2b4c-OBJ-c2fc0b5c2a",
+          "relation": "behind (further than)",
+          "object": "PKT-4d225b2b4c-OBJ-3e3c8cc000",
+          "status": "confirmed"
+        },
+        {
+          "subject": "PKT-4d225b2b4c-OBJ-cbf6213488",
+          "relation": "on",
+          "object": "grass island between parking bays (view D)",
+          "status": "confirmed"
+        },
+        {
+          "subject": "PKT-4d225b2b4c-OBJ-43468b6965",
+          "relation": "moving among",
+          "object": "PKT-4d225b2b4c-OBJ-9a43b623b7",
+          "status": "confirmed"
+        }
+      ]
+    }
+  ]
+}

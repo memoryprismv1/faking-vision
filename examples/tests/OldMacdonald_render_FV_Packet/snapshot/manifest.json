@@ -1,0 +1,120 @@
+{
+  "packet_id": "PKT-b0dc01710b",
+  "snapshots": [
+    {
+      "snapshot_id": "SNAP-de98a94a62",
+      "path": "snapshot/verification/SNAP-de98a94a62_f00006.jpg",
+      "purpose": "fade-in in progress",
+      "related_ids": [
+        "SCN-40c702001a"
+      ],
+      "sha256": "46cd5a7e8a0a840c05cf098af13ab0974cdd38347fcca9da586d48928f10e017",
+      "source_frame_index": 6,
+      "source_time_s": 0.25,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-e42deb67ed",
+      "path": "snapshot/objs/SNAP-e42deb67ed_f00030.jpg",
+      "purpose": "farmer waving; cow grazing",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc"
+      ],
+      "sha256": "498f50a3bcd59192d06da9dc05e04119b511b957021f1cd5c596be83924cb866",
+      "source_frame_index": 30,
+      "source_time_s": 1.25,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-d68cc919e9",
+      "path": "snapshot/verification/SNAP-d68cc919e9_f00120.jpg",
+      "purpose": "shot 2: farmer walking, duck at pond, cow behind fence",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-cae5d878bc"
+      ],
+      "sha256": "0cf7b85f0f6e41536580856428b5d6aadd6e61c9402619a3fd6a9a0aa429f980",
+      "source_frame_index": 120,
+      "source_time_s": 5.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-2d17578729",
+      "path": "snapshot/objs/SNAP-2d17578729_f00150.jpg",
+      "purpose": "shot 3 start: pig and two cows",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418"
+      ],
+      "sha256": "4cbbcce59f363f68405d77b969c23fcf12f2a01f3276c8f6d2cac38b47f48fc3",
+      "source_frame_index": 150,
+      "source_time_s": 6.25,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-7824336575",
+      "path": "snapshot/verification/SNAP-7824336575_f00186.jpg",
+      "purpose": "sheep emerging from behind farmer",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-0c9b21127e"
+      ],
+      "sha256": "5717fd73a376e164b6f3e7a298cc06cab09d2ee34ca04a7b52ae5ae2651be9cb",
+      "source_frame_index": 186,
+      "source_time_s": 7.75,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-a8c4903a78",
+      "path": "snapshot/verification/SNAP-a8c4903a78_f00198.jpg",
+      "purpose": "before duck 2 appears",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "sha256": "af2e57ca2e50f2869bca3d3a3c65c49dad276af27e70dc96f6bb6a14991110e6",
+      "source_frame_index": 198,
+      "source_time_s": 8.25,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-a6a582d23b",
+      "path": "snapshot/objs/SNAP-a6a582d23b_f00201.jpg",
+      "purpose": "duck 2 first visible; pig on its back",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-4ff43f0060",
+        "PKT-b0dc01710b-OBJ-2939313bc4"
+      ],
+      "sha256": "a50b62143b491434898df036c8063efccfd6e803bfbf79a2e4dd3c64281d9d5c",
+      "source_frame_index": 201,
+      "source_time_s": 8.375,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-da1ff5e87e",
+      "path": "snapshot/verification/SNAP-da1ff5e87e_f00214.jpg",
+      "purpose": "Cow 2 fully hidden behind sheep",
+      "related_ids": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-0c9b21127e"
+      ],
+      "sha256": "c3f5a7f92637443ed950add6cbb64d021a1e2f8c45ec786c5226155c6cc01c89",
+      "source_frame_index": 214,
+      "source_time_s": 8.917,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-177fed0143",
+      "path": "snapshot/verification/SNAP-177fed0143_f00238.jpg",
+      "purpose": "fade-out brightening",
+      "related_ids": [
+        "SCN-c4234b194f"
+      ],
+      "sha256": "f7fa3ef9eb3b9d39ba3e27ae5a84b4e6798c4cdb32f922ee72d95122ca1a1da1",
+      "source_frame_index": 238,
+      "source_time_s": 9.917,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    }
+  ]
+}

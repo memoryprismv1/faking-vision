@@ -55,7 +55,7 @@ A large structured media database can enable powerful search, correlation and in
 
 Before performing any visual analysis, investigation, assembly, merge, reconstruction, or audit, obtain and read both:
 
-- The current canonical [Making Vision V2 material](https://www.memoryprism.com/readings/making-vision-v2), which is the user's architectural synthesis.
+- The current canonical [Making Vision V2 material](https://www.memoryprism.com/readings/making-vision-v2), which is the user's architectural synthesis. If the URL cannot be reached, read the repository copy at `docs/making-vision-v2.md`, a text conversion of the same V2 reading; it satisfies this prerequisite. `docs/making-vision-v1.md` is historical/origin context only and is not a substitute: V2 supersedes it, and V1's term "board" is retired in V2 (replaced by "current sensory field") because it collides with the Memory Prism meaning of "board".
 - `docs/FV_RESEARCH_FOUNDATIONS.md`, which maps empirical and theoretical vision research to FV procedures and distinguishes reported findings from design translations and open hypotheses.
 
 Making Vision V2 clarifies distinctions that matter to FV, especially current sensory information versus persistent knowledge, candidate versus object, promotion versus attention, and learning versus storage. It is an architectural synthesis, not a substitute for the research sources. If either prerequisite cannot be accessed or read, state that limitation and do not perform visual analysis, investigation, assembly, merge, reconstruction, or audit until both are available. Documentation-only work may continue; do not claim either prerequisite was completed.

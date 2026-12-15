@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_TIR_Schema.json",
+  "title": "FV Temporal Investigation Record (TIR.json)",
+  "description": "Draft. Analysis workspace; deliberately open because the spec says TIR may be richer and messier than TD (spec 17.18). Only identity and the commonly queried sections are constrained.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "tir_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "sampling_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pass"
+        ],
+        "properties": {
+          "pass": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "status"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "candidate_id": {
+            "$ref": "#/$defs/typedId"
+          },
+          "status": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "perturbation_and_allocation": {
+      "type": "object",
+      "properties": {
+        "change_generator_obj_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_yield": {
+          "type": "array"
+        },
+        "incongruity": {
+          "type": "array"
+        }
+      }
+    },
+    "revision_log": {
+      "type": "array"
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    }
+  }
+}

@@ -78,8 +78,6 @@ Encountering something repeatedly can turn:
 
 ### Social learning
 
-### g
-
 One organism can acquire information through another. A behaviour performed by one individual can therefore become information available to others.
 
 This is particularly important for animals living in socially structured environments.
@@ -316,7 +314,6 @@ This matters enormously for camouflage.
 
 A cuttlefish does not necessarily need to think:
 - “I recognize this exact novel object.”
-- It d l h t i l i f ti t lt it ki i t l
 
 It may need only enough current visual information to alter its skin appropriately.
 
@@ -711,8 +708,6 @@ A raw visual scene does not have to become:
 
 ## Behaviour is part of object knowledge
 
-## Behaviour is part of object knowledge
-
 Objects are not static visual identities. They have expected behaviours.
 
 This is why a bizarre behaviour can become a perturbation even when the object itself is familiar.
@@ -774,8 +769,6 @@ The problem can be:
 
 ## Sensory systems can disagree
 
-iff id fli i i f i
-
 Different sensory systems can provide conflicting information.
 
 An elevator can produce:
@@ -800,8 +793,6 @@ An elevator can produce:
 - This is a normal correction process, not evidence that vision must possess absolute authority over
 
 spatial reality.
-
-## Internal sensory events
 
 ## Internal sensory events
 
@@ -831,7 +822,6 @@ Sleep can be treated as an:
 - cold extremity → awakening
 - environmental movement → awakening
 - smell → possible awakening.
-- B t i t d t il k th i Thi i li th t i
 
 But sensory input does not necessarily wake the organism. This implies that some processing can occur below the awakening threshold.
 
@@ -905,9 +895,7 @@ while persistent knowledge and current state continuously influence what counts 
 - current input → useful structure → immediate action
 - without requiring a database lookup first.
 
-## Why familiar environments feel rich without constant detailed
-
-## processing
+## Why familiar environments feel rich without constant detailed processing
 
 A familiar room can feel immediately rich when the lights come on even though the organism does not maintain a full-resolution photograph of every object.
 

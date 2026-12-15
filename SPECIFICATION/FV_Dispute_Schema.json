@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_Dispute_Schema.json",
+  "title": "FV Dispute rendering gate (dispute.json)",
+  "description": "Draft. Current rendering-gate state (spec 8.5). none: no disputes; open: at least one unresolved, rendering blocked; resolved: details archived in dispute.reconciled.json.",
+  "type": "object",
+  "required": [
+    "status"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "status": {
+      "enum": [
+        "none",
+        "open",
+        "resolved"
+      ]
+    },
+    "disputes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dispute"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "open"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "disputes"
+        ],
+        "properties": {
+          "disputes": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "none"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disputes": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    },
+    "dispute": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "dispute_id",
+        "issue",
+        "resolution_status"
+      ],
+      "description": "Spec 8.5 says a record should also identify source_id, the affected layer/record or region, snapshot_ids, the original observation, resolved_by, resolution_remark, human_action_required and timestamps.",
+      "properties": {
+        "dispute_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "affected": {
+          "description": "Affected layer/record or region (spec 8.5)."
+        },
+        "affected_layer_records": {},
+        "snapshot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "original_observation": {},
+        "resolution_status": {
+          "type": "string"
+        },
+        "resolved_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resolution_remark": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "human_action_required": {
+          "type": "boolean"
+        },
+        "timestamps": {}
+      }
+    }
+  }
+}

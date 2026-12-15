@@ -1,0 +1,130 @@
+{
+  "packet_id": "PKT-b92d80a2f0",
+  "snapshots": [
+    {
+      "snapshot_id": "SNAP-418c203bca",
+      "path": "snapshot/verification/SNAP-418c203bca.png",
+      "purpose": "whole source image",
+      "related_ids": [
+        "SCN-c9528f4f3f"
+      ],
+      "sha256": "ef9764ccd4dd605c1470401486f99e55ff75e365c6e9058f619fb892b31f564a",
+      "source_region_px": "whole image",
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-a2102a3dd4",
+      "path": "snapshot/objs/SNAP-a2102a3dd4.png",
+      "purpose": "oven stack hood text MORETTI FORNI",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-807d8367d6"
+      ],
+      "sha256": "96d98713026ec9954262e9dc6d38e08b2fb273d54e4ac6e14b5bc7dedaaa2fb5",
+      "source_region_px": [
+        540,
+        20,
+        760,
+        60
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-601aec9f1a",
+      "path": "snapshot/objs/SNAP-601aec9f1a.png",
+      "purpose": "GARLAND plate on left unit",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-68deb8005f"
+      ],
+      "sha256": "8213185cb6fbda5e456d5c56629bd0690283639c317b79d25fd96d9e583f4fdf",
+      "source_region_px": [
+        260,
+        210,
+        335,
+        240
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-15f5d7fb62",
+      "path": "snapshot/objs/SNAP-15f5d7fb62.png",
+      "purpose": "Person A cap with partial lettering",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-887222647e"
+      ],
+      "sha256": "8670073b4d0c41d541e5fac8707d4f1d51536a548c4161f007572f019680d277",
+      "source_region_px": [
+        50,
+        238,
+        135,
+        295
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-7a42ea7d3e",
+      "path": "snapshot/objs/SNAP-7a42ea7d3e.png",
+      "purpose": "Person B hands and wristwatch",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-6ff66b5bf1"
+      ],
+      "sha256": "b9c1f2157caad1e51df53d8aa4c42b5f4df4d506f488d35e9de8c269257cb093",
+      "source_region_px": [
+        325,
+        420,
+        430,
+        480
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-e7627618aa",
+      "path": "snapshot/verification/SNAP-e7627618aa.png",
+      "purpose": "oven control panels (readouts not committed)",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-807d8367d6"
+      ],
+      "sha256": "a5e215747c0fefbf3c6dbd8c37fb72f21f3fdcbc4f06720dc5f9f00a53e4fdb9",
+      "source_region_px": [
+        755,
+        90,
+        800,
+        420
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-660ee49621",
+      "path": "snapshot/objs/SNAP-660ee49621.png",
+      "purpose": "long-handled tools and bins",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-7d6f4b08eb",
+        "PKT-b92d80a2f0-OBJ-dcca59a6fb"
+      ],
+      "sha256": "9c6f56c19795d1dbe7f1387101e49a692259750a9e766cb980916c9b6d0ce663",
+      "source_region_px": [
+        785,
+        360,
+        960,
+        550
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-a882e692c9",
+      "path": "snapshot/objs/SNAP-a882e692c9.png",
+      "purpose": "salad bowl and green board with food",
+      "related_ids": [
+        "PKT-b92d80a2f0-OBJ-51dd3f01f4",
+        "PKT-b92d80a2f0-OBJ-f2e715bf0e"
+      ],
+      "sha256": "67038404abb5d95ea7990673c06cda1c693d842987929f0b361615035a134c87",
+      "source_region_px": [
+        630,
+        530,
+        920,
+        620
+      ],
+      "kind": "preserved source crop (lossless PNG of decoded source pixels, no overlay)"
+    }
+  ]
+}

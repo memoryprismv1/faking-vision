@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/memoryprismv1/faking-vision/blob/main/SPECIFICATION/FV_TD_Schema.json",
+  "title": "FV Temporal Data (TD.json)",
+  "description": "Draft. Authoritative temporal diff log; required for video (spec 8.3, 9.4, 10.4). Owns video observation records.",
+  "type": "object",
+  "required": [
+    "timeline"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "packet_id": {
+      "$ref": "#/$defs/typedId"
+    },
+    "fv_spec_version": {
+      "type": "string"
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/interval"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "description": "Packet-level change events; changes may also sit inside intervals."
+    },
+    "persistence": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "typedId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "description": "Typed identifier <TYPE>-<opaque hash> (spec 10.1A). Packet-scoped objects use <packet_id>-OBJ-<hash>. Legacy packets may fail this; the spec allows them to keep legacy IDs."
+    },
+    "change": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "entity_id"
+          ]
+        }
+      ],
+      "additionalProperties": true,
+      "description": "Which identity changed (id, or legacy entity_id) is required; a change description is strongly recommended.",
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "entity_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "change": {
+          "type": "string"
+        },
+        "change_type": {
+          "type": "string"
+        },
+        "at_s": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "at_frame": {
+          "type": "integer"
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "required": [
+        "visible"
+      ],
+      "additionalProperties": true,
+      "anyOf": [
+        {
+          "required": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "required": [
+            "start_s",
+            "end_s"
+          ]
+        },
+        {
+          "required": [
+            "start_frame",
+            "end_frame"
+          ]
+        }
+      ],
+      "description": "Spec 8.3: start/end times or frame ranges. At least one form is required.",
+      "properties": {
+        "observation_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "scene_id": {
+          "$ref": "#/$defs/typedId"
+        },
+        "viewpoint_id": {
+          "type": "string"
+        },
+        "start": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?(\\.\\d+)?$"
+            }
+          ],
+          "description": "Seconds, or a timecode such as 00:12.4 or 01:02:03.5."
+        },
+        "end": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?(\\.\\d+)?$"
+            }
+          ],
+          "description": "Seconds, or a timecode such as 00:12.4 or 01:02:03.5."
+        },
+        "start_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "start_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "boundary_precision": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "off_screen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "occluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "uniqueItems": true
+        },
+        "state": {
+          "type": "object"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "evidence_frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

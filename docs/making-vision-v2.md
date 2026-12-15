@@ -283,9 +283,7 @@ Its accessible information is constrained by the organism's sensory apparatus be
 
 This retains the V1 species-relative point while removing the terminology collision.
 
-## 7. Current sensory acquisition is
-
-## incomplete
+## 7. Current sensory acquisition is incomplete
 
 The current sensory field is never acquired without limits.
 
@@ -546,8 +544,6 @@ Research on object recognition also shows that visual competence develops under 
 
 ## 16. Familiarity can make degraded information cheaper
 
-## degraded information cheaper
-
 A familiar representation can supply information that a novel representation cannot.
 
 This means that under blur or partial visibility:
@@ -619,8 +615,6 @@ An object can become:
 - This matters because much of an environment is stable while relatively little changes.
 
 Change can therefore be an efficient allocation signal.
-
-g g
 
 ## 20. Temporal surprise
 
@@ -782,7 +776,6 @@ A familiar object can become important because:
 - The promoted information need not be:
 - “traffic light.”
 - It can be:
-- “ t t t h h d ”
 
 “current state has changed.”
 
@@ -815,7 +808,6 @@ The same stimulus can produce different processing depending on:
 - task.
 - Thus V1's:
 - current state × existing knowledge × current sensory field × current needs/constraints
-- b li it i V2
 
 becomes more explicit in V2:
 
@@ -887,8 +879,6 @@ Investigation can require:
 The supporting V1 research found ecological evidence consistent with this interpretation, including differences in novelty responses between wild and captive animals.
 
 ## 33. Novelty is not danger
-
-## y g
 
 A novel object does not automatically become:
 - dangerous.
@@ -987,8 +977,6 @@ An organism can:
 - Persistence has costs.
 - Useful persistent information can require:
 
-Use u pe s ste t o at o ca equ e
-
 storage;
 
 connectivity;
@@ -1021,8 +1009,6 @@ V2 therefore distinguishes:
 - promotion threshold
 - diagnosticity of a cue
 - action selection.
-
-## 39 Cue compression
 
 ## 39. Cue compression
 
@@ -1263,9 +1249,7 @@ Deployment depends on:
 This is structurally similar to promotion itself:
 - capability available ≠ capability continuously deployed.
 
-## 50. Behaviour is part of object
-
-## p j knowledge
+## 50. Behaviour is part of object knowledge
 
 Objects are not static visual identities.
 
@@ -1396,8 +1380,6 @@ Instead:
 
 - Dreaming should not become a special theory of vision.
 
-g p y
-
 The broader observation is:
 
 the brain can generate internally projected sensory/spatial content without current external sensory input.
@@ -1432,8 +1414,6 @@ sleep changes the operating state while permitting substantial internal processi
 ## 58. Vision does not own spatial representation
 
 Vision supplies unusually rich current spatial information.
-
-It d t ti l k l d
 
 It does not own spatial knowledge.
 
@@ -1528,9 +1508,7 @@ Retained structure changes:
 - The system is not merely processing the environment.
 - It is continually changing the processing system that will encounter the environment next.
 
-## 63. Research test: dimensional
-
-## representation
+## 63. Research test: dimensional representation
 
 Manipulation
 
@@ -1644,8 +1622,6 @@ This is a particularly clean way of separating:
 - blur
 - contrast
 - spatial resolution
-
-p ;
 
 occlusion;
 
@@ -1994,7 +1970,6 @@ The organism therefore relies more heavily on:
 - direct current sensory structure
 - while still carrying:
 - object knowledge
-- d k l d
 
 danger knowledge;
 
@@ -2061,8 +2036,6 @@ Durable information can require:
 - A dramatic event may persist after one exposure.
 - A trivial object may disappear after repeated exposure.
 - Persistence is therefore not simply:
-
-p y
 
 number of times seen.
 
@@ -2186,8 +2159,6 @@ V1: camouflage
 Strengthened with detection/search evidence while reducing the claim that all camouflage literally means “avoid promotion.”
 
 V1: social learning
-
-Retained and made more explicit as an alteration of the information available to later explorers
 
 Retained and made more explicit as an alteration of the information available to later explorers.
 

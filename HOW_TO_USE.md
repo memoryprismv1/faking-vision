@@ -11,7 +11,11 @@ it.
 Before performing visual analysis, investigation, assembly, merge,
 reconstruction, or audit, read both the current
 [Making Vision V2 material](https://www.memoryprism.com/readings/making-vision-v2)
-and the repository's [FV research foundations](docs/FV_RESEARCH_FOUNDATIONS.md).
+(repository copy: [docs/making-vision-v2.md](docs/making-vision-v2.md), which
+satisfies the prerequisite when the URL is unreachable) and the repository's
+[FV research foundations](docs/FV_RESEARCH_FOUNDATIONS.md). Making Vision V1
+([docs/making-vision-v1.md](docs/making-vision-v1.md)) is historical context
+only; V2 supersedes it.
 Making Vision is the architectural synthesis; the research document maps
 empirical/theoretical findings to FV procedures and states their limits. The
 active agent skill treats both as prerequisites. If either cannot be accessed,

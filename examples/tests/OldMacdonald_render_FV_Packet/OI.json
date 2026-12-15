@@ -1,0 +1,191 @@
+{
+  "packet_id": "PKT-b0dc01710b",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "inventory_lock": true,
+  "inventory_note": "Closed inventory of 7 animate characters in a stylised 3D-animated (generated) farm scene. Barn, tree, fence, pond, hills and sky are background (MSRM). Characters are described as depicted; this is generated media, so nothing here is evidence about any real place or animal.",
+  "entities": [
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-22ce24b828",
+      "label": "Farmer character",
+      "category": "animated human character",
+      "category_status": "confirmed",
+      "properties": {
+        "style": "stylised 3D cartoon",
+        "hat": "straw hat with a brown band",
+        "face": "white moustache, rosy cheeks",
+        "shirt": "red plaid, sleeves rolled",
+        "lower": "blue denim overalls with straps",
+        "footwear": "brown boots"
+      },
+      "components": [
+        {
+          "component_id": "COMP-4fbfe251ec",
+          "name": "head and hat"
+        },
+        {
+          "component_id": "COMP-762f61e2f1",
+          "name": "right arm (waving / raised)"
+        },
+        {
+          "component_id": "COMP-e9ffbc5034",
+          "name": "left arm"
+        },
+        {
+          "component_id": "COMP-5858510851",
+          "name": "mouth (opens and closes)"
+        },
+        {
+          "component_id": "COMP-672123d771",
+          "name": "legs (walking in shot 2)"
+        }
+      ],
+      "visibility": "All three shots (frames 0-239).",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Same costume and face in all three shots; one instance per frame."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-cae5d878bc",
+      "label": "Cow 1",
+      "category": "animated cow (black-and-white)",
+      "category_status": "confirmed",
+      "properties": {
+        "pattern": "white with black patches",
+        "behaviour_shot1": "grazing, head down, in front of the fence at the pond edge"
+      },
+      "components": [
+        {
+          "component_id": "COMP-5eb03bfa9c",
+          "name": "head"
+        },
+        {
+          "component_id": "COMP-42900d23a1",
+          "name": "body"
+        },
+        {
+          "component_id": "COMP-32bd6a32eb",
+          "name": "tail"
+        }
+      ],
+      "visibility": "Shot 1 (by the pond), shot 2 (behind the fence, left), shot 3 (behind the fence, left of the farmer).",
+      "identity_continuity": {
+        "status": "unresolved",
+        "duplication_flag": false,
+        "basis": "The single cow of shot 1 (in front of the fence, by the pond) and the cow behind the fence at the barn in shot 2 are both assigned to Cow 1 provisionally, to avoid spawning identities across cuts (spec 6.5). Placement differs between shots, so correspondence is unresolved."
+      },
+      "uncertainty": [
+        "Whether the shot-1 cow is Cow 1, Cow 2 or a third cow is unresolved: the camera cut prevents continuity, and the cow is in front of the fence in shot 1 but behind it in shots 2-3."
+      ]
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-6f3c2ce418",
+      "label": "Cow 2",
+      "category": "animated cow (black-and-white)",
+      "category_status": "confirmed",
+      "properties": {
+        "pattern": "white with black patches",
+        "placement": "behind the fence, right of the farmer in shot 3"
+      },
+      "components": [],
+      "visibility": "Shot 3 frames 144 to about 213; then hidden behind the sheep (occluded, not exited).",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Visible at the same time as Cow 1 in shot 3, so at least two cows exist."
+      },
+      "uncertainty": [
+        "Fully occluded by the sheep from about frame 214 to the end; its continued presence is inferred from occlusion, not seen."
+      ]
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-2939313bc4",
+      "label": "Pig",
+      "category": "animated pig (pink)",
+      "category_status": "confirmed",
+      "properties": {
+        "posture_changes": "stands facing left, lies down and rolls onto its back (about frames 195-213), stands again by about frame 216"
+      },
+      "components": [
+        {
+          "component_id": "COMP-439fe82300",
+          "name": "head"
+        },
+        {
+          "component_id": "COMP-72f03daa71",
+          "name": "body"
+        },
+        {
+          "component_id": "COMP-e7387a58cc",
+          "name": "legs"
+        }
+      ],
+      "visibility": "Shot 3 only (from frame 144). Not visible in shots 1-2.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Continuously visible in shot 3."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-0c9b21127e",
+      "label": "Sheep",
+      "category": "animated sheep (white, woolly)",
+      "category_status": "confirmed",
+      "properties": {
+        "behaviour": "emerges from behind the farmer about frame 186 and moves right; then stands behind the pig"
+      },
+      "components": [],
+      "visibility": "Shot 3 from about frame 186.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Continuous from emergence to the end."
+      },
+      "uncertainty": [
+        "Before frame 186 it is probably hidden behind the farmer/cows (occlusion); not seen entering the frame."
+      ]
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-1bc630284b",
+      "label": "Duck 1",
+      "category": "animated duckling-like yellow bird",
+      "category_status": "confirmed",
+      "properties": {
+        "appearance": "bright yellow, orange bill and feet, cartoon proportions",
+        "placement": "by the pond, right of centre"
+      },
+      "components": [],
+      "visibility": "Shots 2 and 3.",
+      "identity_continuity": {
+        "status": "probable",
+        "duplication_flag": false,
+        "basis": "Same appearance and pond-side placement in shots 2 and 3; continuity across the cut cannot be confirmed."
+      },
+      "uncertainty": []
+    },
+    {
+      "canonical_id": "PKT-b0dc01710b-OBJ-4ff43f0060",
+      "label": "Duck 2",
+      "category": "animated duckling-like yellow bird",
+      "category_status": "confirmed",
+      "properties": {
+        "appearance": "same style as Duck 1",
+        "placement": "left of the farmer's feet"
+      },
+      "components": [],
+      "visibility": "Shot 3 from frame 201.",
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "Visible at the same time as Duck 1 from frame 201."
+      },
+      "uncertainty": [
+        "How it enters is unresolved: absent at frame 198, present beside the farmer's leg at frame 201, with no visible path. Candidates: emerged from behind the farmer (occlusion) or appeared without an entry (generation artefact)."
+      ]
+    }
+  ]
+}

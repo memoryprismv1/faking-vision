@@ -1,0 +1,18 @@
+[
+  {
+    "id": "VP-be890791c9",
+    "name": "Source camera",
+    "role": "source",
+    "observer": {
+      "type": "camera",
+      "description": "Single continuous camera view; device and settings unknown."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Near ground level, a short distance from OBJ_A; exact distance unknown.",
+      "orientation": "Side-on to OBJ_A at the start (OBJ_A in right-facing profile), tilted slightly down onto the rock surface.",
+      "description": "Shallow depth of field: OBJ_A in focus, background rock and dark region strongly blurred. No camera translation, pan or zoom detected across the clip.",
+      "basis": "Direct: background features (crack line, pale debris, stick) hold the same image positions in all inspected frames; engineering phase-correlation on an upper-right background patch gave sub-pixel drift (dx within ±0.5 px, dy within about -0.8 px) except where animals entered the patch. Relational: rock surface recedes upward in the frame, implying a downward tilt. Position values are qualitative; no calibration exists."
+    }
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "VP-c2bb3fd933",
+    "name": "Shot 1 camera",
+    "role": "source",
+    "observer": {
+      "type": "virtual camera (generated video)",
+      "description": "Wide shot."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Low, roughly the farmer's chest height, a few character-heights in front of him.",
+      "orientation": "Facing the barn; level.",
+      "description": "Static within measurement limits.",
+      "basis": "Phase correlation on the barn/sky region: under 1 px drift frames 14-94 (low-texture region; weak)."
+    }
+  },
+  {
+    "id": "VP-128bcadb91",
+    "name": "Shot 2 camera",
+    "role": "source",
+    "observer": {
+      "type": "virtual camera (generated video)",
+      "description": "Medium shot."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Closer to the farmer than shot 1.",
+      "orientation": "Facing across the pond; pans right with the walking farmer.",
+      "description": "Tracking pan.",
+      "basis": "Barn region shifts about 17 px left over frames 95-120 while the farmer keeps a similar frame position."
+    }
+  },
+  {
+    "id": "VP-23f0f230ed",
+    "name": "Shot 3 camera",
+    "role": "source",
+    "observer": {
+      "type": "virtual camera (generated video)",
+      "description": "Wide shot similar to shot 1."
+    },
+    "initial_state": {
+      "status": "partially_known",
+      "position": "Similar to shot 1, slightly further left.",
+      "orientation": "Facing the barn; level.",
+      "description": "Slight vertical drift.",
+      "basis": "Barn region moves about 8 px down over frames 144-239 (small tilt or crane)."
+    }
+  }
+]

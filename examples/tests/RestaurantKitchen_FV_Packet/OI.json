@@ -1,0 +1,827 @@
+{
+  "packet_id": "PKT-b92d80a2f0",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "inventory_lock": true,
+  "inventory_note": "Closed inventory of 24 entities. Walls, tiles, pipes and counters are background (MSRM). Text read from the image is recorded as visible_text and is direct evidence of markings, not of function.",
+  "entities": [
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-887222647e",
+      "label": "Left worker",
+      "category": "person",
+      "category_status": "confirmed",
+      "properties": {
+        "facing": "away from camera (back view), toward the left counter",
+        "clothing": "white long-sleeved jacket, white apron, dark trousers; light towel tucked at the right hip",
+        "headwear": "blue cap with a white stripe; partial white lettering on the side",
+        "hair": "dark",
+        "posture": "standing; arms forward toward the counter, hands not visible"
+      },
+      "components": [
+        {
+          "component_id": "COMP-c5d2f7271b",
+          "name": "head and cap"
+        },
+        {
+          "component_id": "COMP-c196f53f16",
+          "name": "torso and jacket"
+        },
+        {
+          "component_id": "COMP-98c2f8d4d4",
+          "name": "apron"
+        },
+        {
+          "component_id": "COMP-b34bb2694a",
+          "name": "towel"
+        }
+      ],
+      "uncertainty": [
+        "Face not visible; no identity can be or is inferred.",
+        "Activity at the counter not visible (hands hidden)."
+      ],
+      "evidence": {
+        "bbox_px_approx": [
+          0,
+          240,
+          195,
+          585
+        ],
+        "evidence_level": "direct"
+      },
+      "visible_text": {
+        "cap": "partial: 'ITAL' (rest cut off by head angle)"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-6ff66b5bf1",
+      "label": "Centre worker",
+      "category": "person",
+      "category_status": "confirmed",
+      "properties": {
+        "facing": "away from camera, toward the oven stack",
+        "clothing": "white jacket with sleeves rolled to the forearm, white apron tied at the waist, dark trousers",
+        "headwear": "blue cap with a white central stripe",
+        "accessories": "black wristwatch on the left wrist",
+        "posture": "standing still; hands clasped behind the back"
+      },
+      "components": [
+        {
+          "component_id": "COMP-e7835c1245",
+          "name": "head and cap"
+        },
+        {
+          "component_id": "COMP-18c9dbede1",
+          "name": "jacket"
+        },
+        {
+          "component_id": "COMP-39b5532ba7",
+          "name": "apron"
+        },
+        {
+          "component_id": "COMP-4d5f708a1f",
+          "name": "hands and wristwatch"
+        }
+      ],
+      "uncertainty": [
+        "Face not visible; no identity can be or is inferred.",
+        "A gold-coloured band on a finger of the clasped hands is probably a ring."
+      ],
+      "evidence": {
+        "bbox_px_approx": [
+          272,
+          140,
+          505,
+          625
+        ],
+        "evidence_level": "direct"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-807d8367d6",
+      "label": "Three-deck oven stack",
+      "category": "deck oven (three stacked baking chambers)",
+      "category_status": "probable",
+      "properties": {
+        "material": "stainless steel",
+        "decks": 3,
+        "doors": "each deck has a horizontal glass window and a black diagonal handle",
+        "interior": "lit; a light-coloured patterned floor is visible through each window",
+        "controls": "a vertical control panel on the right of each deck with blue/white digital readouts and small buttons",
+        "hood": "black top hood/canopy across the full width carrying a logo",
+        "labels": "small yellow triangular warning label on the lower left; small white labels on control panels",
+        "support": "stands on a dark metal frame"
+      },
+      "components": [
+        {
+          "component_id": "COMP-3719427b40",
+          "name": "top hood with logo"
+        },
+        {
+          "component_id": "COMP-191d8d0cec",
+          "name": "dark slatted section under the hood, left of the decks (added after comparison)"
+        },
+        {
+          "component_id": "COMP-682d05947c",
+          "name": "deck 1 (top) window and handle"
+        },
+        {
+          "component_id": "COMP-24375c2e53",
+          "name": "deck 2 window and handle"
+        },
+        {
+          "component_id": "COMP-cf1c635ac2",
+          "name": "deck 3 (bottom) window and handle"
+        },
+        {
+          "component_id": "COMP-13c5c90b1d",
+          "name": "control panels (3)"
+        },
+        {
+          "component_id": "COMP-7796273591",
+          "name": "stand"
+        }
+      ],
+      "uncertainty": [
+        "Numeric readouts are only partly legible at this resolution; individual values are not committed.",
+        "What is inside the decks (if anything) is not visible."
+      ],
+      "evidence": {
+        "bbox_px_approx": [
+          288,
+          12,
+          855,
+          600
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "category_basis": "Brand text plus visible structure (stacked windowed chambers with lit interiors and temperature-style digital controls). 'Pizza oven' is plausible but not committed.",
+      "visible_text": {
+        "hood": "MORETTI FORNI (with a red logo mark)"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-68deb8005f",
+      "label": "Stainless oven-like unit (left)",
+      "category": "oven (windowed cabinet appliance)",
+      "category_status": "probable",
+      "properties": {
+        "material": "stainless steel",
+        "door": "glass window door on the right part of the front",
+        "label": "brand plate near the top right of the front"
+      },
+      "components": [
+        {
+          "component_id": "COMP-8ece178f1f",
+          "name": "door window"
+        },
+        {
+          "component_id": "COMP-4bbb2b8f93",
+          "name": "brand plate"
+        }
+      ],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          85,
+          195,
+          375,
+          420
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "category_basis": "Brand plate text plus windowed door; a convection oven is a plausible type but is not committed.",
+      "alternatives": [
+        {
+          "candidate": "convection oven",
+          "status": "unresolved"
+        },
+        {
+          "candidate": "proofer/holding cabinet",
+          "status": "unresolved"
+        }
+      ],
+      "visible_text": {
+        "plate": "GARLAND"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-49e6fbb3d1",
+      "label": "Stacks of dark bowls",
+      "category": "tableware (stacked bowls)",
+      "category_status": "probable",
+      "properties": {
+        "count": "at least 6 stacks of small dark (black/charcoal) bowls",
+        "placement": "on top of the left stainless unit"
+      },
+      "components": [],
+      "uncertainty": [
+        "Exact stack count and bowl count not determinable."
+      ],
+      "evidence": {
+        "bbox_px_approx": [
+          158,
+          155,
+          325,
+          198
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-bc95ca3107",
+      "label": "Stainless bowl on the left unit",
+      "category": "bowl (stainless)",
+      "category_status": "probable",
+      "properties": {
+        "placement": "on top of the left unit, right of the bowl stacks"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          323,
+          160,
+          378,
+          192
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-e22aac749e",
+      "label": "Small boxed appliance right of the ovens",
+      "category": "microwave oven",
+      "category_status": "probable",
+      "properties": {
+        "front": "dark window panel with a vertical handle",
+        "placement": "below the wall shelf, right of the oven stack"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          808,
+          252,
+          870,
+          335
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "alternatives": [
+        {
+          "candidate": "small countertop oven",
+          "status": "unresolved"
+        }
+      ],
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-6ed8726a50",
+      "label": "Wall shelf (right)",
+      "category": "shelf (stainless)",
+      "category_status": "confirmed",
+      "properties": {
+        "material": "stainless steel",
+        "mounting": "wall-mounted, with brackets"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          795,
+          150,
+          940,
+          210
+        ],
+        "evidence_level": "direct"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-8934c88ffb",
+      "label": "Clear container with dark liquid",
+      "category": "container with dark liquid",
+      "category_status": "probable",
+      "properties": {
+        "appearance": "clear plastic container or cup with dark brown liquid"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          835,
+          150,
+          875,
+          200
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "alternatives": [
+        {
+          "candidate": "iced coffee or tea",
+          "status": "unresolved"
+        },
+        {
+          "candidate": "sauce or stock",
+          "status": "unresolved"
+        }
+      ],
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-07b37fadde",
+      "label": "Small digital device on the shelf",
+      "category": "digital kitchen scale",
+      "category_status": "probable",
+      "properties": {
+        "appearance": "low white/grey platform with a small digital display"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          880,
+          178,
+          928,
+          200
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-92b3a969dc",
+      "label": "Stainless cup on the shelf",
+      "category": "stainless cup or pitcher",
+      "category_status": "probable",
+      "properties": {},
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          900,
+          150,
+          926,
+          185
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-97c360bc31",
+      "label": "Large stainless bowl on green board",
+      "category": "mixing bowl (stainless)",
+      "category_status": "probable",
+      "properties": {
+        "placement": "on a green cutting board on the counter right of the microwave"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          868,
+          280,
+          960,
+          322
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-dcca59a6fb",
+      "label": "White lidded bins",
+      "category": "ingredient/storage bins",
+      "category_status": "probable",
+      "properties": {
+        "count": "at least 3 visible",
+        "appearance": "white plastic, clear/white lids with handles",
+        "placement": "floor level, right of the oven stand"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          800,
+          380,
+          960,
+          545
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-7d6f4b08eb",
+      "label": "Long-handled tools",
+      "category": "long-handled kitchen tools",
+      "category_status": "probable",
+      "properties": {
+        "handles": "two blue handles and one black handle, leaning",
+        "heads": "not clearly visible; a grey metal element at the base"
+      },
+      "components": [],
+      "uncertainty": [
+        "Tool heads not visible; function unresolved."
+      ],
+      "evidence": {
+        "bbox_px_approx": [
+          790,
+          365,
+          915,
+          545
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "alternatives": [
+        {
+          "candidate": "pizza peels",
+          "status": "unresolved"
+        },
+        {
+          "candidate": "oven brushes or scrapers",
+          "status": "unresolved"
+        }
+      ],
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-51dd3f01f4",
+      "label": "Bowl of salad",
+      "category": "plated food (salad in a bowl)",
+      "category_status": "probable",
+      "properties": {
+        "bowl": "shallow ceramic bowl, light interior with a brown/grey rim",
+        "contents": "green leaves with red/brown toppings",
+        "placement": "on a white surface in the foreground, in front of the bottom oven deck"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          636,
+          565,
+          775,
+          618
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-f2e715bf0e",
+      "label": "Green cutting board with orange-red food",
+      "category": "cutting board with food",
+      "category_status": "probable",
+      "properties": {
+        "board": "green",
+        "food": "pile of glossy orange-red pieces"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          765,
+          535,
+          915,
+          605
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "alternatives": [
+        {
+          "candidate": "chopped peppers or tomatoes",
+          "status": "unresolved"
+        },
+        {
+          "candidate": "sauced or pickled vegetables",
+          "status": "unresolved"
+        }
+      ],
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-e31d98f808",
+      "label": "Clear container with orange-red food (right edge)",
+      "category": "food container",
+      "category_status": "probable",
+      "properties": {
+        "appearance": "clear plastic, orange-red contents; cut off by the right edge"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          915,
+          470,
+          960,
+          540
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-d30c8c387a",
+      "label": "Stainless food pan with label",
+      "category": "food pan (hotel pan)",
+      "category_status": "probable",
+      "properties": {
+        "appearance": "stainless pan with a white label; contents covered/foil-like",
+        "placement": "on the left counter behind Person A's right side"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          170,
+          372,
+          218,
+          432
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-a9f1f0937d",
+      "label": "Orange cutting board",
+      "category": "cutting board",
+      "category_status": "probable",
+      "properties": {
+        "placement": "on the counter in front of Person A"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          168,
+          458,
+          238,
+          482
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-56da30a053",
+      "label": "Brown paper sheet",
+      "category": "paper sheet",
+      "category_status": "probable",
+      "properties": {
+        "placement": "on the foreground stone counter, lower left"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          0,
+          548,
+          160,
+          620
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-fa4b185f80",
+      "label": "White panel leaning behind Person B",
+      "category": "board or tray (white)",
+      "category_status": "unresolved",
+      "properties": {
+        "appearance": "rectangular white panel with rounded corners, leaning near the oven stand"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          475,
+          495,
+          545,
+          636
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "alternatives": [
+        {
+          "candidate": "plastic cutting board",
+          "status": "unresolved"
+        },
+        {
+          "candidate": "tray or lid",
+          "status": "unresolved"
+        }
+      ],
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-28888a2d85",
+      "label": "Wrapped items under the oven stack",
+      "category": "wrapped items with labels",
+      "category_status": "unresolved",
+      "properties": {
+        "appearance": "objects wrapped in clear plastic with small white labels, on the stand's lower level"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          660,
+          500,
+          770,
+          560
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-7aa6ebc913",
+      "label": "Clear glass on the right counter",
+      "category": "drinking glass or clear cup",
+      "category_status": "probable",
+      "properties": {},
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          845,
+          312,
+          870,
+          336
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    },
+    {
+      "canonical_id": "PKT-b92d80a2f0-OBJ-69695af7a3",
+      "label": "Stainless undercounter unit (left)",
+      "category": "undercounter cabinet or refrigerator",
+      "category_status": "unresolved",
+      "properties": {
+        "appearance": "stainless front with a recessed handle/drawer line below the left counter"
+      },
+      "components": [],
+      "uncertainty": [],
+      "evidence": {
+        "bbox_px_approx": [
+          180,
+          445,
+          330,
+          590
+        ],
+        "evidence_level": "knowledge-supported inference"
+      },
+      "identity_continuity": {
+        "status": "confirmed",
+        "duplication_flag": false,
+        "basis": "single still image; one instance observed"
+      }
+    }
+  ],
+  "unresolved_candidates": [
+    {
+      "candidate_id": "CAND-3032531bde",
+      "observation": "digital readouts on the oven control panels",
+      "disposition": "not committed; digits only partly legible (e.g. three-digit values in the 300s on two panels)",
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-0a4465dfd2",
+      "observation": "gold-coloured band on Person B's finger",
+      "candidates": [
+        "ring",
+        "reflection"
+      ],
+      "status": "probable",
+      "disposition": "ring (probable); recorded in Person B uncertainty"
+    },
+    {
+      "candidate_id": "CAND-9cd92cea54",
+      "observation": "small dark rectangle low on the left wall",
+      "candidates": [
+        "electrical outlet or switch",
+        "sign"
+      ],
+      "status": "unresolved"
+    },
+    {
+      "candidate_id": "CAND-aa48d89206",
+      "observation": "dark section with vertical slats under the oven hood, left of the three decks, behind Person B's head",
+      "candidates": [
+        "part of the oven installation (side compartment or vent)",
+        "separate appliance"
+      ],
+      "status": "unresolved",
+      "disposition": "recorded as an oven-stack component pending better evidence",
+      "provenance_note": "Missed in the blind pass; added after comparison with the legacy packet (which records a dark cooking unit left of the oven stack). Re-checked in the source before adding."
+    },
+    {
+      "candidate_id": "CAND-ae23abd79c",
+      "observation": "white containers and white paper/cloth on the right shelf",
+      "disposition": "background clutter; not individually committed",
+      "status": "unresolved"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "packet_id": "PKT-4d225b2b4c",
+  "snapshots": [
+    {
+      "snapshot_id": "SNAP-e7a54ee394",
+      "path": "snapshot/verification/SNAP-e7a54ee394_f00000.jpg",
+      "purpose": "title card",
+      "related_ids": [
+        "SCN-a06a488a47"
+      ],
+      "sha256": "7a719b8b203301da4525a1e4e6e45af5e0d7a63de6bf7a0a999123232ad01b1f",
+      "source_frame_index": 0,
+      "source_time_s": 0.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-2191c8a1af",
+      "path": "snapshot/objs/SNAP-2191c8a1af_f00012.jpg",
+      "purpose": "walking person and silver sedan",
+      "related_ids": [
+        "PKT-4d225b2b4c-OBJ-83dcf181fd",
+        "PKT-4d225b2b4c-OBJ-2dfdf07bff",
+        "PKT-4d225b2b4c-OBJ-3e3c8cc000"
+      ],
+      "sha256": "d99ccfb8509d51a5aa06d91fb8b795ab47d067dc8fa3f4c1f41863f01082d465",
+      "source_frame_index": 12,
+      "source_time_s": 12.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-377ded6c10",
+      "path": "snapshot/objs/SNAP-377ded6c10_f00022.jpg",
+      "purpose": "blue vehicle on background road",
+      "related_ids": [
+        "PKT-4d225b2b4c-OBJ-c2fc0b5c2a"
+      ],
+      "sha256": "34b72012ca8699bbb6b72d0f3a340cccbc6ab09884122315f3272aab3f460574",
+      "source_frame_index": 22,
+      "source_time_s": 22.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-0031104435",
+      "path": "snapshot/verification/SNAP-0031104435_f00078.jpg",
+      "purpose": "low-angle wide view (found by random reconnaissance)",
+      "related_ids": [
+        "SCN-a06a488a47"
+      ],
+      "sha256": "67732348eebbc16421c7eab77039750c6bf872216d5c53469b0c7aa4868004ee",
+      "source_frame_index": 78,
+      "source_time_s": 78.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-c704a81c23",
+      "path": "snapshot/objs/SNAP-c704a81c23_f00090.jpg",
+      "purpose": "pole with placards, tight view (plate not legible at this zoom)",
+      "related_ids": [
+        "PKT-4d225b2b4c-OBJ-cbf6213488"
+      ],
+      "sha256": "43479975dab9de881556caf72f36957bc73c4e12426896cd7ed6593bef71692f",
+      "source_frame_index": 90,
+      "source_time_s": 90.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-686aafa57c",
+      "path": "snapshot/verification/SNAP-686aafa57c_f00119.jpg",
+      "purpose": "stale caption: tight view while caption claims rows of vehicles",
+      "related_ids": [
+        "PKT-4d225b2b4c-OBJ-cbf6213488"
+      ],
+      "sha256": "1ff3981ef14d5afc400958ae5fe5213e5a050b7bb38b7c9ed14dcfcee8f9f838",
+      "source_frame_index": 119,
+      "source_time_s": 119.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-fe2fb50f98",
+      "path": "snapshot/verification/SNAP-fe2fb50f98_f00140.jpg",
+      "purpose": "view G",
+      "related_ids": [
+        "SCN-a06a488a47"
+      ],
+      "sha256": "93c2473f899a609600efbcfbfc24537d687e0f6131608953f1d962fffdf61849",
+      "source_frame_index": 140,
+      "source_time_s": 140.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-e8d4e9cfaa",
+      "path": "snapshot/objs/SNAP-e8d4e9cfaa_f00195.jpg",
+      "purpose": "light sedan moving, view H",
+      "related_ids": [
+        "PKT-4d225b2b4c-OBJ-43468b6965",
+        "PKT-4d225b2b4c-OBJ-9a43b623b7"
+      ],
+      "sha256": "3f1784e0a15d8287e6faf14d29d4f21f965101152d5be3e701166fbdb3abb201",
+      "source_frame_index": 195,
+      "source_time_s": 195.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    },
+    {
+      "snapshot_id": "SNAP-481bce8bdd",
+      "path": "snapshot/verification/SNAP-481bce8bdd_f00211.jpg",
+      "purpose": "end card",
+      "related_ids": [
+        "SCN-a06a488a47"
+      ],
+      "sha256": "da81e65d41b4193a23fc73de53f8a65124f48ea55fe2fac37a6257c1d7af6f62",
+      "source_frame_index": 211,
+      "source_time_s": 211.0,
+      "kind": "preserved source frame (decoded, re-encoded JPEG q2, no overlay)"
+    }
+  ]
+}

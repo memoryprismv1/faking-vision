@@ -1,0 +1,415 @@
+{
+  "tir_id": "TIR-713be03777",
+  "packet_id": "PKT-4d225b2b4c",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "status": "Blind analysis: built before opening the CCTV experiment's packets or README.",
+  "sampling_log": [
+    {
+      "pass": "engineering pre-pass",
+      "method": "per-frame mean difference at 256x144 and per-4 s activity",
+      "finding": "Activity clusters at 2, 52-56, 76-80, 100-135, 144-148 and 211 s."
+    },
+    {
+      "pass": "global pass (spec 17.18.1)",
+      "positions_s": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        64,
+        68,
+        72,
+        76,
+        80,
+        84,
+        88,
+        92,
+        96,
+        100,
+        104,
+        108,
+        112,
+        116,
+        120,
+        124,
+        128,
+        132,
+        136,
+        140,
+        144,
+        148,
+        152,
+        156,
+        160,
+        164,
+        168,
+        172,
+        176,
+        180,
+        184,
+        188,
+        192,
+        196,
+        200,
+        204,
+        208
+      ],
+      "interval_s": 4,
+      "a": 53,
+      "inspection_resolution": "320 px wide",
+      "finding": "Composite presentation with cards and three sections; views A to H."
+    },
+    {
+      "pass": "random reconnaissance (spec 17.18.2)",
+      "r": 27,
+      "candidate_positions": "2, 6, ..., 210",
+      "seed": 2026112603,
+      "selected_s": [
+        2,
+        6,
+        18,
+        26,
+        46,
+        54,
+        66,
+        70,
+        78,
+        82,
+        86,
+        90,
+        94,
+        102,
+        126,
+        130,
+        134,
+        138,
+        142,
+        154,
+        166,
+        170,
+        178,
+        182,
+        190,
+        206,
+        210
+      ],
+      "inspection_resolution": "320 px wide",
+      "finding": "Found the PKT-CCTV-002 card at 54 s and the low-angle view at 78 s, both between global positions."
+    },
+    {
+      "pass": "dense windows",
+      "frames": "0-3, 52-57, 74-81, 99-110, 129-134, 144-149, 209-211",
+      "inspection_resolution": "320 px wide",
+      "finding": "Card positions, view boundaries, plate close-ups in two sections."
+    },
+    {
+      "pass": "OCR of overlays",
+      "method": "tesseract on header and caption strips of every frame",
+      "finding": "Packet label and source time on all 207 stills; 31 caption runs."
+    },
+    {
+      "pass": "caption checks",
+      "frames": "8-17, 10 vs 12, 20-31, 106, 191-198",
+      "inspection_resolution": "full-resolution crops",
+      "finding": "See caption_checks."
+    },
+    {
+      "pass": "PKT-003 view segmentation",
+      "frames": "109-147",
+      "inspection_resolution": "288 px wide plus per-frame difference",
+      "finding": "Camera widens, tightens, returns to close-up, then goes wide; not a single zoom-out."
+    },
+    {
+      "pass": "cross-section comparison",
+      "method": "mean pixel difference of still areas",
+      "finding": "PKT-CCTV-002's opening stills are closest to PKT-CCTV-001's final stills (difference 2.7-5.5 vs 11.4 against PKT-001's first still)."
+    }
+  ],
+  "caption_checks": [
+    {
+      "frames": [
+        10,
+        15
+      ],
+      "caption": "TD S02 - local perturbation: person and moving sedan",
+      "verdict": "supported",
+      "detail": "Person visible frames 8-15; silver sedan displaced between frames 12 and 13. Minor timing mismatch: the person is visible from frame 8, two stills before the caption starts."
+    },
+    {
+      "frames": [
+        21,
+        31
+      ],
+      "caption": "TD S04 - local perturbation on background access road",
+      "verdict": "supported",
+      "detail": "Blue vehicle crosses the background road in frames 21-27."
+    },
+    {
+      "frames": [
+        193,
+        205
+      ],
+      "caption": "TD observation at 87s/90s - light-coloured elongated vehicle-like form ... changing",
+      "verdict": "supported",
+      "detail": "A light-coloured sedan visibly moves and turns, frames 191-198; the image supports 'car', more specific than the caption."
+    },
+    {
+      "frames": [
+        106,
+        108
+      ],
+      "caption": "TD observation at 0s - dark markings are visible but not reliably legible",
+      "verdict": "contradicted",
+      "detail": "The lower placard's characters are legible at this resolution. They are deliberately not transcribed (registration-plate-like)."
+    },
+    {
+      "frames": [
+        114,
+        131
+      ],
+      "caption": "TD observation at 8s - Parking-lot view includes multiple rows of parked vehicles",
+      "verdict": "partly contradicted",
+      "detail": "Frames 113-115 show rows of vehicles, but frames 117-129 show tight and close-up pole views while the caption stays on screen (stale caption)."
+    },
+    {
+      "frames": [
+        78,
+        79
+      ],
+      "caption": "TD TD-02 - Transition interval; exact boundary and cause unresolved",
+      "verdict": "supported",
+      "detail": "View jumps at frames 76, 78 and 79."
+    }
+  ],
+  "caption_text": [
+    {
+      "from_frame": 0,
+      "packet": null,
+      "source_t": null,
+      "caption_ocr": "(card)"
+    },
+    {
+      "from_frame": 2,
+      "packet": "PKT-CCTV-001",
+      "source_t": 0.0,
+      "caption_ocr": "TD SO1 - stable parking-lot tableau"
+    },
+    {
+      "from_frame": 10,
+      "packet": "PKT-CCTV-001",
+      "source_t": 18.0,
+      "caption_ocr": "TD S02 - local perturbation: person and moving sedan"
+    },
+    {
+      "from_frame": 16,
+      "packet": "PKT-CCTV-001",
+      "source_t": 32.0,
+      "caption_ocr": "TD SO3 - return to baseline / background road remains visible"
+    },
+    {
+      "from_frame": 21,
+      "packet": "PKT-CCTV-001",
+      "source_t": 40.0,
+      "caption_ocr": "TD S04 - local perturbation on background access road"
+    },
+    {
+      "from_frame": 32,
+      "packet": "PKT-CCTV-001",
+      "source_t": 56.0,
+      "caption_ocr": "TD S05 - mostly stable parking-lot tableau"
+    },
+    {
+      "from_frame": 45,
+      "packet": "PKT-CCTV-001",
+      "source_t": 94.0,
+      "caption_ocr": "TD SO6 - two vehicles move in different image regions"
+    },
+    {
+      "from_frame": 46,
+      "packet": "PKT-CCTV-001",
+      "source_t": 95.0,
+      "caption_ocr": "TD S06 - two vehicles move in different image regions"
+    },
+    {
+      "from_frame": 47,
+      "packet": "PKT-CCTV-001",
+      "source_t": 96.0,
+      "caption_ocr": "TD SO6 - two vehicles move in different image regions"
+    },
+    {
+      "from_frame": 54,
+      "packet": null,
+      "source_t": null,
+      "caption_ocr": "(card)"
+    },
+    {
+      "from_frame": 55,
+      "packet": "PKT-CCTV-002",
+      "source_t": 0.0,
+      "caption_ocr": "TD TD-01 - Wide elevated parking-lot view; many parked vehicles, background access road, trees and utility structu"
+    },
+    {
+      "from_frame": 78,
+      "packet": "PKT-CCTV-002",
+      "source_t": 52.0,
+      "caption_ocr": "TD TD-02 - Transition interval; exact boundary and cause unresolved."
+    },
+    {
+      "from_frame": 80,
+      "packet": "PKT-CCTV-002",
+      "source_t": 56.0,
+      "caption_ocr": "TD TD-03 - Tight parking-bay view, road/vegetation background and vertical occluders; no individual moving vehicle trajectory established."
+    },
+    {
+      "from_frame": 100,
+      "packet": "PKT-CCTV-002",
+      "source_t": 99.0,
+      "caption_ocr": "TD TD-04 - Sign close-up; text and continuity to earlier signposts unresolved."
+    },
+    {
+      "from_frame": 105,
+      "packet": null,
+      "source_t": null,
+      "caption_ocr": "(card)"
+    },
+    {
+      "from_frame": 106,
+      "packet": "PKT-CCTV-003",
+      "source_t": 0.0,
+      "caption_ocr": "TD observation at Os - Tight view of two attached placards on a vertical pole; dark markings are visible but not reliably legible."
+    },
+    {
+      "from_frame": 109,
+      "packet": "PKT-CCTV-003",
+      "source_t": 3.0,
+      "caption_ocr": "TD observation at 3s - View begins widening; pole and placards become smaller in frame."
+    },
+    {
+      "from_frame": 110,
+      "packet": "PKT-CCTV-003",
+      "source_t": 4.0,
+      "caption_ocr": "TD observation at 4s - Road, hedge, curbed island and painted parking bays become visible as the field of view exp"
+    },
+    {
+      "from_frame": 114,
+      "packet": "PKT-CCTV-003",
+      "source_t": 8.0,
+      "caption_ocr": "TD observation at 8s - Parking-lot view includes multiple rows of parked vehicles; distant vehicle-like forms are visible near the right side."
+    },
+    {
+      "from_frame": 132,
+      "packet": "PKT-CCTV-003",
+      "source_t": 26.0,
+      "caption_ocr": "TD observation at 26s - Wide parking lot is visible; many vehicles occupy marked bays and background skyline stru are visible."
+    },
+    {
+      "from_frame": 146,
+      "packet": "PKT-CCTV-003",
+      "source_t": 40.0,
+      "caption_ocr": "TD observation at 40s - View remains wide; parked vehicle rows and their relative positions are visible. Some chang between sampled frames are consistent with vehicle movement, but no complete trajectories are asserted."
+    },
+    {
+      "from_frame": 166,
+      "packet": "PKT-CCTV-003",
+      "source_t": 60.0,
+      "caption_ocr": "TD observation at 60s - Wide view continues. A number of vehicle-like forms occupy the same general rows; small ¢ in positions/orientation occur in sampled frames."
+    },
+    {
+      "from_frame": 185,
+      "packet": "PKT-CCTV-003",
+      "source_t": 79.0,
+      "caption_ocr": "TD observation at 60s - Wide view continues. A number of vehicle-like forms occupy the same general rows; small c in positions/orientation occur in sampled frames."
+    },
+    {
+      "from_frame": 187,
+      "packet": "PKT-CCTV-003",
+      "source_t": 81.0,
+      "caption_ocr": "TD observation at 60s - Wide view continues. A number of vehicle-like forms occupy the same general rows; small ¢ in positions/orientation occur in sampled frames."
+    },
+    {
+      "from_frame": 190,
+      "packet": "PKT-CCTV-003",
+      "source_t": 84.0,
+      "caption_ocr": "TD observation at 60s - Wide view continues. A number of vehicle-like forms occupy the same general rows; small c in positions/orientation occur in sampled frames."
+    },
+    {
+      "from_frame": 191,
+      "packet": "PKT-CCTV-003",
+      "source_t": 85.0,
+      "caption_ocr": "TD observation at 60s - Wide view continues. A number of vehicle-like forms occupy the same general rows; small ¢ in positions/orientation occur in sampled frames."
+    },
+    {
+      "from_frame": 193,
+      "packet": "PKT-CCTV-003",
+      "source_t": 87.0,
+      "caption_ocr": "TD observation at 87s - A light-coloured elongated vehicle-like form is visible in a middle-left lane/row, with its orientation and position changing across nearby samples."
+    },
+    {
+      "from_frame": 196,
+      "packet": "PKT-CCTV-003",
+      "source_t": 90.0,
+      "caption_ocr": "TD observation at 90s - The light-coloured elongated vehicle-like form is farther across the middle-left portion of the view than in some earlier samples; exact path remains unresolved."
+    },
+    {
+      "from_frame": 206,
+      "packet": "PKT-CCTV-003",
+      "source_t": 100.0,
+      "caption_ocr": "TD observation at 100s - Wide lot view persists; vehicle placements differ from the opening view, while many parke vehicles remain in rows."
+    },
+    {
+      "from_frame": 210,
+      "packet": "PKT-CCTV-003",
+      "source_t": 104.0,
+      "caption_ocr": "TD observation at 104s - Final sampled frame shows the wide parking-lot view continuing; no confirmed cut is visibl within this final sampled instant."
+    },
+    {
+      "from_frame": 211,
+      "packet": null,
+      "source_t": null,
+      "caption_ocr": "(card)"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "CAND-b9f6a406ee",
+      "observation": "two blue-vehicle crossings",
+      "status": "unresolved",
+      "disposition": "one identity, duplication unresolved"
+    },
+    {
+      "candidate_id": "CAND-21d298825a",
+      "observation": "numeric readout bottom-left (e.g. in views C/D and H)",
+      "candidates": [
+        "pan/tilt/zoom values",
+        "camera coordinates or IP-like text"
+      ],
+      "status": "unresolved",
+      "disposition": "recorded as overlay; not interpreted"
+    },
+    {
+      "candidate_id": "CAND-7edc427c3a",
+      "observation": "PKT-CCTV-001 and -002 as consecutive source segments",
+      "status": "probable",
+      "disposition": "not committed; the cards call the timelines independent and packet-local"
+    },
+    {
+      "candidate_id": "CAND-82a08cd696",
+      "observation": "upper placard design (dark figure, red stripes)",
+      "status": "unresolved",
+      "disposition": "not interpreted"
+    }
+  ],
+  "privacy_note": "Registration-plate characters visible in close-ups are not transcribed anywhere in this packet. People are too small to describe beyond clothing colours."
+}

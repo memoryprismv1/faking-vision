@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "PKT-b92d80a2f0",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "packet_generator": {
+    "agent_id": null,
+    "model_provider": "Anthropic",
+    "model_name": "Claude Opus 5.5",
+    "model_version": "claude-opus-5-5",
+    "run_id": "RUN-704df1a5a1",
+    "generated_at": "2026-11-26T13:18:01+00:00",
+    "identity_source": "agent_declaration"
+  },
+  "media": {
+    "media_id": "MEDIA-55b2449eb7",
+    "media_type": "image",
+    "sha256": "a3c64993335ac71e5079dcfbdae3abbd45b3c62fcfd12e749b634c96f13c8fd3",
+    "media_generator": null,
+    "embedded_provenance": [
+      {
+        "format": "C2PA",
+        "validation_status": "unverified",
+        "issuer": null,
+        "model_claim": null,
+        "generated_at": null,
+        "claim_reference": null,
+        "note": "No content-credential tooling was run."
+      }
+    ],
+    "attribution": {
+      "file_name": "RestaurantKitchen.jpg",
+      "source_page_per_repository_readme": "https://commons.wikimedia.org/wiki/File:RestaurantKitchen.jpg",
+      "creator_per_repository_readme": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "repository_path": "examples/images/restaurant_kitchen/RestaurantKitchen.jpg",
+      "note": "Source page and creator copied from the legacy packet README after the blind analysis; not independently verified."
+    }
+  }
+}

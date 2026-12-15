@@ -1,0 +1,455 @@
+{
+  "packet_id": "PKT-b0dc01710b",
+  "fv_spec_version": "Current authoritative FV Working Process Specification (v0.24 base with later normative additions v0.26 and v0.27; consolidated release label unassigned)",
+  "td_is_authoritative": true,
+  "source": {
+    "media_id": "MEDIA-e11d17c9a8",
+    "sha256": "5f850a97acdb1266f7d8e8def0ebad134567e9b9d747c7bb4f3090b346f3eecb",
+    "duration_s": 10.005,
+    "frame_rate": "24",
+    "frame_count": 240,
+    "dimensions": "1280x720",
+    "video_codec": "H.264",
+    "audio": "AAC stereo present; not included and not analysed",
+    "container_tags": {
+      "encoder": "Google"
+    },
+    "cuts": [
+      {
+        "at_frame": 95,
+        "at_s": 3.958
+      },
+      {
+        "at_frame": 144,
+        "at_s": 6.0
+      }
+    ],
+    "fades": [
+      "fade-in from white frames 0-13",
+      "fade toward white from frame 236"
+    ]
+  },
+  "off_screen_convention": "An identity not in the current view is listed off_screen; an identity hidden behind another character is listed occluded.",
+  "timeline": [
+    {
+      "observation_id": "OBS-19bd05284f",
+      "scene_id": "SCN-40c702001a",
+      "viewpoint_id": "VP-c2bb3fd933",
+      "start_frame": 0,
+      "end_frame": 13,
+      "start_s": 0.0,
+      "end_s": 0.583,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "scene": "fade in from white (frames 0-13)",
+        "PKT-b0dc01710b-OBJ-22ce24b828": "raising right hand"
+      },
+      "evidence_frames": [
+        0,
+        6,
+        12
+      ]
+    },
+    {
+      "observation_id": "OBS-c9560749df",
+      "scene_id": "SCN-40c702001a",
+      "viewpoint_id": "VP-c2bb3fd933",
+      "start_frame": 14,
+      "end_frame": 54,
+      "start_s": 0.583,
+      "end_s": 2.292,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-22ce24b828": "waving with the right hand (viewer's left)",
+        "PKT-b0dc01710b-OBJ-cae5d878bc": "grazing, head down"
+      },
+      "evidence_frames": [
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54
+      ]
+    },
+    {
+      "observation_id": "OBS-7a7f0e4a45",
+      "scene_id": "SCN-40c702001a",
+      "viewpoint_id": "VP-c2bb3fd933",
+      "start_frame": 55,
+      "end_frame": 94,
+      "start_s": 2.292,
+      "end_s": 3.958,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-22ce24b828": "standing, arms at sides, mouth opening and closing",
+        "PKT-b0dc01710b-OBJ-cae5d878bc": "grazing"
+      },
+      "evidence_frames": [
+        60,
+        66,
+        72,
+        78,
+        84,
+        90
+      ]
+    },
+    {
+      "observation_id": "OBS-129a135faa",
+      "scene_id": "SCN-531d023d39",
+      "viewpoint_id": "VP-128bcadb91",
+      "start_frame": 95,
+      "end_frame": 143,
+      "start_s": 3.958,
+      "end_s": 6.0,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-1bc630284b"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-22ce24b828": "walking toward camera-right; camera pans with him",
+        "PKT-b0dc01710b-OBJ-1bc630284b": "standing at the pond edge",
+        "PKT-b0dc01710b-OBJ-cae5d878bc": "standing behind the fence"
+      },
+      "evidence_frames": [
+        95,
+        102,
+        114,
+        126,
+        138,
+        143
+      ]
+    },
+    {
+      "observation_id": "OBS-18204125ed",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 144,
+      "end_frame": 185,
+      "start_s": 6.0,
+      "end_s": 7.75,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-1bc630284b"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-22ce24b828": "standing facing camera",
+        "PKT-b0dc01710b-OBJ-2939313bc4": "standing, facing left",
+        "PKT-b0dc01710b-OBJ-cae5d878bc": "partly hidden behind the farmer"
+      },
+      "evidence_frames": [
+        144,
+        150,
+        162,
+        174,
+        180
+      ],
+      "occluded": [
+        "PKT-b0dc01710b-OBJ-0c9b21127e"
+      ]
+    },
+    {
+      "observation_id": "OBS-7f93183927",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 186,
+      "end_frame": 194,
+      "start_s": 7.75,
+      "end_s": 8.125,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-0c9b21127e": "emerges from behind the farmer and moves right"
+      },
+      "evidence_frames": [
+        186,
+        189,
+        192
+      ]
+    },
+    {
+      "observation_id": "OBS-e6e668eed5",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 195,
+      "end_frame": 200,
+      "start_s": 8.125,
+      "end_s": 8.375,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b"
+      ],
+      "off_screen": [
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "state": {
+        "PKT-b0dc01710b-OBJ-2939313bc4": "lies down and starts to roll",
+        "PKT-b0dc01710b-OBJ-22ce24b828": "arms start to rise (about frame 200)"
+      },
+      "evidence_frames": [
+        195,
+        198
+      ]
+    },
+    {
+      "observation_id": "OBS-7baf4fe643",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 201,
+      "end_frame": 213,
+      "start_s": 8.375,
+      "end_s": 8.917,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "off_screen": [],
+      "state": {
+        "PKT-b0dc01710b-OBJ-22ce24b828": "both arms raised, mouth wide open (cheering)",
+        "PKT-b0dc01710b-OBJ-2939313bc4": "on its back",
+        "PKT-b0dc01710b-OBJ-4ff43f0060": "first visible left of the farmer (frame 201)",
+        "PKT-b0dc01710b-OBJ-6f3c2ce418": "increasingly hidden behind the sheep"
+      },
+      "evidence_frames": [
+        201,
+        204,
+        207,
+        210
+      ]
+    },
+    {
+      "observation_id": "OBS-b5748c6023",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 214,
+      "end_frame": 235,
+      "start_s": 8.917,
+      "end_s": 9.833,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "off_screen": [],
+      "state": {
+        "PKT-b0dc01710b-OBJ-6f3c2ce418": "fully hidden behind the sheep",
+        "PKT-b0dc01710b-OBJ-2939313bc4": "standing again (by about frame 216)",
+        "PKT-b0dc01710b-OBJ-22ce24b828": "cheering"
+      },
+      "evidence_frames": [
+        214,
+        218,
+        222,
+        226,
+        234
+      ],
+      "occluded": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418"
+      ]
+    },
+    {
+      "observation_id": "OBS-dbc7d5a6d5",
+      "scene_id": "SCN-c4234b194f",
+      "viewpoint_id": "VP-23f0f230ed",
+      "start_frame": 236,
+      "end_frame": 239,
+      "start_s": 9.833,
+      "end_s": 10.0,
+      "boundary_precision": "±3 frames (0.125 s) unless stated",
+      "visible": [
+        "PKT-b0dc01710b-OBJ-22ce24b828",
+        "PKT-b0dc01710b-OBJ-cae5d878bc",
+        "PKT-b0dc01710b-OBJ-2939313bc4",
+        "PKT-b0dc01710b-OBJ-0c9b21127e",
+        "PKT-b0dc01710b-OBJ-1bc630284b",
+        "PKT-b0dc01710b-OBJ-4ff43f0060"
+      ],
+      "off_screen": [],
+      "state": {
+        "scene": "image brightens toward white (fade-out begins; mean luma 140 -> 167)"
+      },
+      "evidence_frames": [
+        236,
+        239
+      ],
+      "occluded": [
+        "PKT-b0dc01710b-OBJ-6f3c2ce418"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "EVT-b9415a0d54",
+      "id": "PKT-b0dc01710b-OBJ-22ce24b828",
+      "at_frame": 54,
+      "change": "stops waving; arm lowered"
+    },
+    {
+      "event_id": "EVT-bb7de59459",
+      "id": "PKT-b0dc01710b-OBJ-22ce24b828",
+      "at_frame": 95,
+      "change": "cut to shot 2: walking",
+      "change_type": "viewpoint transition"
+    },
+    {
+      "event_id": "EVT-3a1f94aa88",
+      "id": "PKT-b0dc01710b-OBJ-2939313bc4",
+      "at_frame": 144,
+      "change": "first visible (start of shot 3)",
+      "change_type": "appearance at cut"
+    },
+    {
+      "event_id": "EVT-4a53daebeb",
+      "id": "PKT-b0dc01710b-OBJ-6f3c2ce418",
+      "at_frame": 144,
+      "change": "first visible (start of shot 3)",
+      "change_type": "appearance at cut"
+    },
+    {
+      "event_id": "EVT-efee06b457",
+      "id": "PKT-b0dc01710b-OBJ-0c9b21127e",
+      "at_frame": 186,
+      "change": "emerges from behind the farmer",
+      "change_type": "occlusion end"
+    },
+    {
+      "event_id": "EVT-293591b571",
+      "id": "PKT-b0dc01710b-OBJ-2939313bc4",
+      "at_s": [
+        8.125,
+        8.375
+      ],
+      "change": "lies down and rolls onto its back"
+    },
+    {
+      "event_id": "EVT-5b92007955",
+      "id": "PKT-b0dc01710b-OBJ-22ce24b828",
+      "at_s": [
+        8.25,
+        8.5
+      ],
+      "change": "raises both arms (cheering)"
+    },
+    {
+      "event_id": "EVT-77359512d9",
+      "id": "PKT-b0dc01710b-OBJ-4ff43f0060",
+      "at_s": [
+        8.292,
+        8.375
+      ],
+      "change": "first visible beside the farmer; entry path not seen",
+      "change_type": "appearance (unresolved entry)"
+    },
+    {
+      "event_id": "EVT-9342d39422",
+      "id": "PKT-b0dc01710b-OBJ-6f3c2ce418",
+      "at_s": [
+        8.25,
+        8.917
+      ],
+      "change": "progressively hidden behind the sheep",
+      "change_type": "occlusion start"
+    },
+    {
+      "event_id": "EVT-e2a845550c",
+      "id": "PKT-b0dc01710b-OBJ-2939313bc4",
+      "at_s": [
+        8.875,
+        9.0
+      ],
+      "change": "stands up again"
+    }
+  ],
+  "persistence": {
+    "PKT-b0dc01710b-OBJ-6f3c2ce418": "Persists behind the sheep after frame 214 (occlusion).",
+    "PKT-b0dc01710b-OBJ-0c9b21127e": "Probably present behind the farmer before frame 186."
+  },
+  "queryable_examples": [
+    {
+      "q": "How many cows are there?",
+      "a": "At least two (seen together in shot 3). Whether the shot-1 cow is a third cow is unresolved."
+    },
+    {
+      "q": "When does the pig roll over?",
+      "a": "About 8.1-8.4 s (frames 195-201); back on its feet by about 9.0 s."
+    },
+    {
+      "q": "When does the farmer cheer?",
+      "a": "From about 8.3 s (frame 200) to the end."
+    }
+  ]
+}
