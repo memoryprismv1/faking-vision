@@ -102,3 +102,12 @@ Legacy packets were not modified. Upgrading them is a separate `fv upgrade` deci
 - Should these schemas become normative (referenced from spec section 13.1 "Load packet and verify schema") after review?
 - Should the spec settle one time representation for TD (seconds vs. timecode vs. frames), or keep all three?
 - Should `PC.json` (project constants) get a schema? The spec describes its role but not its fields; it was left out.
+
+
+## Cross-packet identity continuity
+
+- TIR `source_packets[]` declares each input packet and its source OI entity IDs; media ID/hash are optional source-identification metadata.
+- TIR `cross_packet_correspondence[]` records hypotheses over explicit `(packet_id, canonical_id)` source-entity endpoints. Confirmed same-instance and distinct-instance conclusions are checked for direct and transitive contradictions.
+- OI `source_entity_refs[]` maps preserved source entities into a merged OI identity without changing their original packet-scoped IDs.
+- The validator checks source manifest references, prevents one source entity from mapping to multiple merged identities, requires confirmed same-instance correspondence before multiple source entities share one merged OI identity, and rejects confirmed distinct-instance endpoints mapped together.
+- These are structural consistency checks only. They do not inspect unavailable source packets or prove that cited visual evidence supports an identity conclusion.
