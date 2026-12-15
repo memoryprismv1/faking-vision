@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from TOOLS.fv_source_frame_probe import build_td_intervals, main, probe_image
+from TOOLS.fv_source_frame_probe import build_td_interval, main, probe_image
 
 
 class SourceFrameProbeTests(unittest.TestCase):
@@ -125,31 +125,29 @@ class SourceFrameProbeTests(unittest.TestCase):
         self.assertEqual(result["source"], str(path))
         self.assertIn("regions", result)
 
-    def test_source_coordinates_and_td_observation_records_are_machine_checkable(self):
+    def test_source_coordinates_and_td_observation_record_are_machine_checkable(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "scaled.png"
             image = Image.new("RGB", (800, 400), (180, 180, 180))
             ImageDraw.Draw(image).rectangle((100, 80, 299, 279), fill=(210, 80, 40))
             image.save(path)
             result = probe_image(path, max_side=200, min_region_pixels=8)
-            intervals = build_td_intervals(result, "SRC-123abc", 17)
+            interval = build_td_interval(result, "SRC-123abc", 17, 1)
 
-        self.assertGreaterEqual(len(intervals), 2)
-        self.assertTrue(all(item["start_frame"] == 17 for item in intervals))
-        self.assertTrue(all(item["end_frame"] == 18 for item in intervals))
-        self.assertTrue(all(item["evidence_frames"] == [17] for item in intervals))
-        for item in intervals:
-            observation = item["observation"]
-            self.assertEqual(observation["source_id"], "SRC-123abc")
-            self.assertEqual(observation["packet_disposition"], "not_committed")
-            self.assertEqual(observation["confidence"], "unresolved")
-            region = observation["region"]
-            self.assertEqual(region["coordinate_space"], "pixels")
-            self.assertGreater(region["width"], 0)
-            self.assertGreater(region["height"], 0)
-            self.assertLessEqual(region["x"] + region["width"], 800)
-            self.assertLessEqual(region["y"] + region["height"], 400)
-            self.assertEqual(observation["visual_description"], region["description"])
+        self.assertEqual(interval["start_frame"], 17)
+        self.assertEqual(interval["end_frame"], 18)
+        self.assertEqual(interval["evidence_frames"], [17])
+        observation = interval["observation"]
+        self.assertEqual(observation["source_id"], "SRC-123abc")
+        self.assertEqual(observation["packet_disposition"], "not_committed")
+        self.assertEqual(observation["confidence"], "unresolved")
+        region = observation["region"]
+        self.assertEqual(region["coordinate_space"], "pixels")
+        self.assertGreater(region["width"], 0)
+        self.assertGreater(region["height"], 0)
+        self.assertLessEqual(region["x"] + region["width"], 800)
+        self.assertLessEqual(region["y"] + region["height"], 400)
+        self.assertEqual(observation["visual_description"], region["description"])
 
     def test_td_observation_ids_are_stable_for_same_source_region_and_frame(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -187,15 +185,12 @@ class SourceFrameProbeTests(unittest.TestCase):
             with redirect_stdout(output):
                 exit_code = main([
                     str(path), "--min-region-pixels", "20",
-                    "--td-source-id", "SRC-123abc", "--frame-index", "9",
+                    "--td-source-id", "SRC-123abc", "--frame-index", "9", "--region-index", "1",
                 ])
         result = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
-        self.assertTrue(result["td_timeline_intervals"])
-        self.assertTrue(all(
-            item["evidence_frames"] == [9]
-            for item in result["td_timeline_intervals"]
-        ))
+        self.assertEqual(result["td_timeline_interval"]["evidence_frames"], [9])
+        self.assertEqual(result["td_timeline_interval"]["observation"]["source_id"], "SRC-123abc")
 
 
 
