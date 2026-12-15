@@ -98,7 +98,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
 
     # Inventory IDs are unique; cross-file references must resolve to OI.
     oi = docs.get("OI.json")
-    object_ids = {e.get("canonical_id") for e in oi.get("entities", []) if isinstance(e, dict)} if isinstance(oi, dict) and isinstance(oi.get("entities"), list) else set()
+    object_ids = {e.get("canonical_id") for e in oi.get("entities", []) if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)} if isinstance(oi, dict) and isinstance(oi.get("entities"), list) else set()
     object_ids.discard(None)
     if isinstance(oi, dict) and isinstance(oi.get("entities"), list):
         ids = [e.get("canonical_id") for e in oi["entities"] if isinstance(e, dict) and isinstance(e.get("canonical_id"), str)]
@@ -136,7 +136,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
                 if kind in previous and start < previous[kind][0]:
                     errors.append(f"TD.timeline[{i}] overlaps or is out of order relative to interval {previous[kind][1]} in {kind}")
                 previous[kind] = (end, i)
-            if interval.get("scene_id") and scene_ids and interval["scene_id"] not in scene_ids:
+            if isinstance(interval.get("scene_id"), str) and scene_ids and interval["scene_id"] not in scene_ids:
                 errors.append(f"TD.timeline[{i}].scene_id references unknown MSRM scene {interval['scene_id']}")
             for field in ("visible", "off_screen", "occluded"):
                 for value in _as_list(interval.get(field)): ref_check(value, f"TD.timeline[{i}].{field}")
@@ -162,8 +162,8 @@ def check_packet(packet: Path, validators=None, require_td=False):
         for i, record in enumerate(_as_list(manifest.get("snapshots"))):
             if not isinstance(record, dict): continue
             sid, rel = record.get("snapshot_id"), record.get("path", record.get("file"))
-            if sid and sid in seen_ids: errors.append(f"snapshot manifest repeats snapshot_id {sid}")
-            if sid: seen_ids.add(sid)
+            if isinstance(sid, str) and sid in seen_ids: errors.append(f"snapshot manifest repeats snapshot_id {sid}")
+            if isinstance(sid, str): seen_ids.add(sid)
             if not isinstance(rel, str): continue
             if rel in seen_paths: errors.append(f"snapshot manifest repeats path {rel}")
             seen_paths.add(rel)
