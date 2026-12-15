@@ -109,7 +109,6 @@ class SourceFrameProbeTests(unittest.TestCase):
         self.assertEqual(first_region["centroid"], [20.0, 30.0])
         self.assertEqual(second_region["centroid"], [110.0, 60.0])
         self.assertNotEqual(first_region["bbox"], second_region["bbox"])
-        self.assertNotEqual(first_region["region_id"], second_region["region_id"] if False else "not-a-stable-id")
 
 
 if __name__ == "__main__":
