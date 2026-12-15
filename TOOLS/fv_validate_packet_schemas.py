@@ -312,6 +312,18 @@ def check_packet(packet: Path, validators=None, require_td=False):
                         errors.append(message)
                         evidence_reference_errors.append(message)
 
+    # OI assertion evidence is an explicit, additive map from a claim path to
+    # preserved TD observations and/or snapshot records. This checks links only.
+    observation_ids = {
+        interval.get("observation_id")
+        for interval in _as_list(td.get("timeline") if isinstance(td, dict) else None)
+        if isinstance(interval, dict) and isinstance(interval.get("observation_id"), str)
+    }
+    snapshot_ids = {
+        record.get("snapshot_id")
+        for record in _as_list(manifest.get("snapshots") if isinstance(manifest, dict) else None)
+        if isinstance(record, dict) and isinstance(record.get("snapshot_id"), str)
+    }
     for snapshot_ref, where in observation_snapshot_refs:
         if snapshot_ref not in snapshot_ids:
             message = f"{where} references unknown snapshot_id {snapshot_ref}"
@@ -329,18 +341,6 @@ def check_packet(packet: Path, validators=None, require_td=False):
     if observation_record_integrity == "NOT_ASSESSABLE":
         warnings.append("No structured TD observation records were available for field-level checks")
 
-    # OI assertion evidence is an explicit, additive map from a claim path to
-    # preserved TD observations and/or snapshot records. This checks links only.
-    observation_ids = {
-        interval.get("observation_id")
-        for interval in _as_list(td.get("timeline") if isinstance(td, dict) else None)
-        if isinstance(interval, dict) and isinstance(interval.get("observation_id"), str)
-    }
-    snapshot_ids = {
-        record.get("snapshot_id")
-        for record in _as_list(manifest.get("snapshots") if isinstance(manifest, dict) else None)
-        if isinstance(record, dict) and isinstance(record.get("snapshot_id"), str)
-    }
     assertion_evidence_count = 0
     assertion_evidence_record_count = 0
     assertion_evidence_errors = []
