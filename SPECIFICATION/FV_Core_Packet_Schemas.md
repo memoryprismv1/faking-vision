@@ -51,6 +51,12 @@ The validator also reports inventory closure and bounded evidence-reference inte
 - These checks validate reference integrity, not whether an observation genuinely supports a semantic claim. The validator cannot establish semantic entailment or independently inspect the visual evidence. Legacy OI without `assertion_evidence[]` remains structurally assessable; its per-assertion traceability is `NOT_ASSESSABLE`, not a pass.
 - Legacy packets without an explicit inventory lock remain structurally assessable, but compilation readiness is unresolved until closure is declared.
 
+## End-to-end temporal packet exercise
+
+The core regression suite now builds a complete temporary video packet from deterministic PNG source frames and sends it through the actual validator CLI with `--video --json --report`. The sequence exercises: (1) a red sphere with a distinctive notch; (2) temporary occlusion by an opaque foreground barrier; (3) reappearance as a blue sphere retaining the notch; and (4) simultaneous visibility of that sphere and a visually similar second sphere. The packet links TD observations to TIR candidates, records same-instance and distinct-instance hypotheses, resolves candidates into two OI entities, records the colour transition against the persistent first entity, links OI assertions to observations/snapshots, and verifies snapshot hashes and source bounds.
+
+The test asserts that the CLI produces a standalone report, all relevant integrity checks are reported, and the compilation gate is eligible. It then tampers with one preserved snapshot and verifies that the hash check fails. This is an end-to-end **packet and validator** exercise, not a test that FV can independently perceive the PNGs or prove that the authored identity hypotheses are visually correct. That semantic step still requires an independent visual analysis of the source sequence.
+
 This is not a complete implementation of `fv validate`, does not establish visual truth, and does not perform an independent audit. A schema/structural failure—especially on a legacy packet—is not by itself proof of FV semantic invalidity. The validator never edits or upgrades packets. Unit tests: `TOOLS/test_fv_core_packet_schemas.py`; CI runs them on Python 3.11, 3.12 and 3.13 and validates the Duckling video example.
 
 ## Test against repository examples (2026-11-26)
