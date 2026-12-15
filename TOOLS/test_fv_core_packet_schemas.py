@@ -148,9 +148,15 @@ class CrossFileTests(unittest.TestCase):
                 "interpretation":"possible branch",
                 "confidence":"medium",
                 "alternatives":["shadow"],
-                "packet_disposition":"unresolved"
+                "packet_disposition":"unresolved",
+                "snapshot_refs":["SNAP-test"]
             }
             (root/"TD.json").write_text(json.dumps(td))
+            asset=root/"snapshot"/"objs"/"observation.jpg"
+            asset.write_bytes(b"observation")
+            (root/"snapshot"/"manifest.json").write_text(json.dumps({
+                "snapshots":[{"snapshot_id":"SNAP-test","path":"snapshot/objs/observation.jpg"}]
+            }))
             report=check_packet(root)
             self.assertEqual(report["observation_record_integrity"], "CHECKED")
             self.assertEqual(report["result"], "PASS", report["errors"])
