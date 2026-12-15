@@ -439,6 +439,18 @@ The interval itself supplies time/frame bounds and `evidence_frames[]`; do not d
 
 The nested `observation` payload is additive and optional to preserve existing TD packets. A legacy interval with an `observation_id` but no nested payload remains readable and is reported as legacy/unstructured, not treated as invalid. New or materially revised video observations SHOULD use the structured payload. Do not fabricate a region, candidate, or interpretation to satisfy a schema.
 
+## 7.1 Candidate identity and OI lineage
+
+TIR is the authoritative investigation workspace for candidate records. Each candidate has a packet-scoped `candidate_id`; TD observation payloads MAY refer to that candidate with `observation.candidate_id`. When TIR is present, every such TD reference MUST resolve to exactly one TIR candidate. Candidate IDs MUST be unique within TIR.
+
+A candidate is not an OI entity merely because it was generated, inspected, or promoted for additional processing. Processing promotion changes attention allocation only. A candidate may remain unresolved, be rejected, resolve to appearance/component/background structure, or be resolved as an object identity. Only the last case is eligible for an OI lineage link.
+
+When a candidate is resolved as an OI entity, TIR MAY record `resolved_entity_id` using that entity's `canonical_id`. The OI entity MAY record the corresponding candidate IDs in `candidate_refs[]`. If both directions are supplied, they MUST agree. Multiple candidates MAY resolve to the same OI entity when the investigation supports that lineage (for example, separate observations/components later established as one instance). A candidate MUST NOT resolve to more than one OI canonical identity through this field.
+
+A rejected, unresolved, deferred, appearance-only, component-only, or background candidate MUST NOT receive `resolved_entity_id` as though it were an OI object. Its investigation record and observation links remain available without creating an OI entity. A candidate's free-text `disposition` is explanatory; it is not a substitute for a structured identity link.
+
+The validator checks identifier uniqueness, reference existence, and agreement between optional forward/reverse links. It does not decide whether the visual evidence justifies the identity resolution. Legacy packets without TIR or without candidate lineage links remain structurally assessable; candidate lineage is reported as not assessable or partial rather than inferred.
+
 ## 7.1 Assertion-level evidence links
 
 OI MAY carry an additive `assertion_evidence[]` array on an entity. Each entry links one material assertion to its evidence without changing the existing value shape in `properties`, `behaviour`, or other OI fields:
