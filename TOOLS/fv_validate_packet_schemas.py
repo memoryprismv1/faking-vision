@@ -447,6 +447,10 @@ def check_packet(packet: Path, validators=None, require_td=False):
                             message = f"OI.entities[{ei}].candidate_refs entry {candidate_ref} conflicts with TIR resolved_entity_id {linked.get('resolved_entity_id')}"
                             errors.append(message)
                             candidate_lineage_errors.append(message)
+                        if isinstance(linked, dict) and linked.get("resolution_status") not in (None, "resolved"):
+                            message = f"OI.entities[{ei}].candidate_refs entry {candidate_ref} conflicts with TIR resolution_status {linked.get('resolution_status')}"
+                            errors.append(message)
+                            candidate_lineage_errors.append(message)
                 else:
                     candidate_lineage_unverifiable_count += 1
     candidate_lineage_integrity = (
