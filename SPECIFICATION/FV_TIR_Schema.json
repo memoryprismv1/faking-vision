@@ -48,6 +48,11 @@
           "disposition": {
             "type": "string"
           },
+          "resolution_status": {
+            "type": "string",
+            "enum": ["unresolved", "resolved", "rejected", "non_entity", "deferred"],
+            "description": "Optional structured outcome of candidate identity resolution. This is distinct from processing-priority promotion."
+          },
           "resolved_entity_id": {
             "$ref": "#/$defs/typedId",
             "description": "Optional OI canonical_id when this candidate has been resolved as, or merged into, that packet entity. Its presence records identity resolution, not processing-priority promotion."
