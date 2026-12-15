@@ -173,12 +173,12 @@ def probe_image(path, *, max_side=DEFAULT_MAX_SIDE, colour_bins=DEFAULT_COLOUR_B
     }
 
 
-def build_td_intervals(result, source_id, frame_index):
-    """Convert measured regions into uncommitted, source-located TD observations.
+def build_td_interval(result, source_id, frame_index, region_index):
+    """Convert one measured region into one source-located TD observation.
 
-    The caller supplies the source ID declared by TD.source.source_id and the
-    zero-based source frame index. Each observation spans [frame, frame + 1),
-    while evidence_frames retains the actual zero-based frame number.
+    The current TD specification defines one observation payload per timeline
+    interval. Therefore the caller must select exactly one region; unselected
+    region proposals remain in the probe output and are not packet observations.
     """
     if not isinstance(source_id, str) or not re.fullmatch(
         r"^[A-Z][A-Z0-9]*-[A-Za-z0-9][A-Za-z0-9_-]*$", source_id
@@ -186,44 +186,45 @@ def build_td_intervals(result, source_id, frame_index):
         raise ValueError("source_id must be a valid typed FV ID")
     if isinstance(frame_index, bool) or not isinstance(frame_index, int) or frame_index < 0:
         raise ValueError("frame_index must be a non-negative integer")
+    if isinstance(region_index, bool) or not isinstance(region_index, int):
+        raise ValueError("region_index must be an integer")
+    if not 0 <= region_index < len(result["regions"]):
+        raise ValueError("region_index is outside the returned region list")
 
-    original_width, original_height = result["original_dimensions"]
-    intervals = []
-    for region in result["regions"]:
-        x1, y1, x2, y2 = region["source_bbox"]
-        if x2 <= x1 or y2 <= y1:
-            continue
-        identity_material = (
-            f"{result['source_sha256']}:{frame_index}:"
-            f"{x1}:{y1}:{x2}:{y2}"
-        )
-        observation_hash = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:16]
-        mean_rgb = region["mean_rgb"]
-        description = (
-            f"Connected colour region; mean RGB {mean_rgb}; "
-            f"bounding extent {x2 - x1} by {y2 - y1} source pixels."
-        )
-        intervals.append({
-            "observation_id": f"OBS-{observation_hash}",
-            "start_frame": frame_index,
-            "end_frame": frame_index + 1,
-            "evidence_frames": [frame_index],
-            "observation": {
-                "source_id": source_id,
-                "region": {
-                    "description": description,
-                    "coordinate_space": "pixels",
-                    "x": x1,
-                    "y": y1,
-                    "width": x2 - x1,
-                    "height": y2 - y1,
-                },
-                "visual_description": description,
-                "confidence": "unresolved",
-                "packet_disposition": "not_committed",
+    region = result["regions"][region_index]
+    x1, y1, x2, y2 = region["source_bbox"]
+    if x2 <= x1 or y2 <= y1:
+        raise ValueError("selected region has no positive source-pixel extent")
+    identity_material = (
+        f"{result['source_sha256']}:{frame_index}:"
+        f"{x1}:{y1}:{x2}:{y2}"
+    )
+    observation_hash = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:16]
+    mean_rgb = region["mean_rgb"]
+    description = (
+        f"Connected colour region; mean RGB {mean_rgb}; "
+        f"bounding extent {x2 - x1} by {y2 - y1} source pixels."
+    )
+    return {
+        "observation_id": f"OBS-{observation_hash}",
+        "start_frame": frame_index,
+        "end_frame": frame_index + 1,
+        "evidence_frames": [frame_index],
+        "observation": {
+            "source_id": source_id,
+            "region": {
+                "description": description,
+                "coordinate_space": "pixels",
+                "x": x1,
+                "y": y1,
+                "width": x2 - x1,
+                "height": y2 - y1,
             },
-        })
-    return intervals
+            "visual_description": description,
+            "confidence": "unresolved",
+            "packet_disposition": "not_committed",
+        },
+    }
 
 
 def main(argv=None):
@@ -237,9 +238,11 @@ def main(argv=None):
     parser.add_argument("--max-regions", type=int, default=DEFAULT_MAX_REGIONS)
     parser.add_argument("--td-source-id", help="TD.source.source_id for machine-readable video observations")
     parser.add_argument("--frame-index", type=int, help="zero-based source frame index; required with --td-source-id")
+    parser.add_argument("--region-index", type=int, help="zero-based region index to export as the frame observation; required with --td-source-id")
     args = parser.parse_args(argv)
-    if (args.td_source_id is None) != (args.frame_index is None):
-        parser.error("--td-source-id and --frame-index must be supplied together")
+    td_args = (args.td_source_id, args.frame_index, args.region_index)
+    if any(value is not None for value in td_args) and not all(value is not None for value in td_args):
+        parser.error("--td-source-id, --frame-index, and --region-index must be supplied together")
     try:
         result = probe_image(
             args.image,
@@ -249,7 +252,7 @@ def main(argv=None):
             max_regions=args.max_regions,
         )
         if args.td_source_id is not None:
-            result["td_timeline_intervals"] = build_td_intervals(result, args.td_source_id, args.frame_index)
+            result["td_timeline_interval"] = build_td_interval(result, args.td_source_id, args.frame_index, args.region_index)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
