@@ -122,6 +122,16 @@ Assembly determines how local spatial representations fit together. It may estab
 
 `fv merge` — reconcile independently produced FV packets. Compare packet-scoped object declarations using source evidence, temporal continuity, properties, relationships, and preserved visual evidence before establishing normalized persistent identity. Preserve packet provenance throughout.
 
+### Cross-packet identity continuity and merge lineage
+
+A cross-packet merge MUST preserve each input packet and its packet-scoped entity identifiers. The merged packet records its inputs in TIR `source_packets[]`: source `packet_id`, the source OI `entity_ids[]`, and media identity/hash when available. This is a declared source inventory; it does not replace the original packets or prove their contents. Retain the source packets unchanged and preserve their provenance.
+
+Cross-packet investigations are recorded in TIR `cross_packet_correspondence[]`. Each hypothesis compares two or more explicit `source_entity_refs[]` (a `packet_id` plus that packet's `canonical_id`) and states either `same_instance` or `distinct_instances`. Preserve competing hypotheses, component evidence quality, discriminating searches, observations, and rationale. Similar category, appearance, or naming alone is not identity evidence. Differences in viewpoint, age/state, illumination, occlusion, and media quality must be considered before rejecting continuity.
+
+The merged OI entity MAY carry `source_entity_refs[]` to record which packet-scoped source entities it represents. This is a lineage mapping, not a rewrite of source IDs. A source entity may map to at most one merged OI entity. Multiple source entities may map to one merged OI entity only when every pair is supported by a confirmed `same_instance` hypothesis. A confirmed `distinct_instances` hypothesis prohibits those endpoints from mapping to the same merged OI entity. Unresolved, rejected, or merely strengthened hypotheses do not authorize identity consolidation.
+
+The validator checks source-packet/entity declarations, source references, and consistency between confirmed hypotheses and OI lineage mappings. It does not inspect source media, prove the hypotheses, or validate the contents of unavailable source packets. If source packets are unavailable, structural reference checks are not a semantic substitute for their inspection. Keep unmatched entities separate and preserve unresolved correspondence rather than forcing a merge.
+
 `fv create` — deliberately construct a new FV packet from established FV information or an explicit specification. This includes a reconstruction packet where applicable. Creation must not manufacture unsupported visual facts or convert external knowledge into visual evidence.
 
 `fv rebuild [packet] [--to <FV-version>]` — migrate an existing packet to the current authoritative Working Process Specification, or to the explicit target supplied with `--to`. Preserve the source packet, create a separate rebuilt copy unless replacement is explicitly requested, record the migration, and validate the rebuilt copy. Rebuild is not content editing, source re-analysis, dispute resolution, or compilation.
