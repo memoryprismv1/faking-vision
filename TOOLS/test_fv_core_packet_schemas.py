@@ -586,5 +586,110 @@ class CrossFileTests(unittest.TestCase):
             self.assertEqual(raised.exception.code, 2)
             self.assertFalse(destination.exists())
 
+
+    def test_structured_temporal_property_change_links_before_after_to_observation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            entity_id="PKT-test-OBJ-a1"
+            (root/"TIR.json").write_text(json.dumps({"candidates":[
+                {"candidate_id":"CAND-one","status":"tracked"}
+            ]}),encoding="utf-8")
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0]["observation_id"]="OBS-one"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"same object"},
+                "visual_description":"object with blue surface","candidate_id":"CAND-one"
+            }
+            td["changes"]=[{
+                "id":entity_id,"change":"surface colour changed",
+                "property_path":"/properties/colour","before":"red","after":"blue",
+                "observation_refs":["OBS-one"]
+            }]
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["temporal_change_integrity"],"CHECKED")
+            self.assertEqual(report["result"],"PASS",report["errors"])
+
+    def test_structured_temporal_change_rejects_dangling_observation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["changes"]=[{
+                "id":"PKT-test-OBJ-a1","property_path":"/properties/colour",
+                "before":"red","after":"blue","observation_refs":["OBS-missing"]
+            }]
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["temporal_change_integrity"],"FAIL")
+            self.assertTrue(any("unknown TD observation_id OBS-missing" in e for e in report["errors"]))
+
+    def test_temporal_correspondence_links_candidates_to_compared_observations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            entity_id="PKT-test-OBJ-a1"
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0]["observation_id"]="OBS-a"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"first view"},
+                "visual_description":"red object","candidate_id":"CAND-a"
+            }
+            second=dict(td["timeline"][0])
+            second.update({"start_s":1,"end_s":2,"start_frame":24,"end_frame":48,
+                "observation_id":"OBS-b","observation":{
+                    "source_id":"SRC-test","region":{"description":"later view"},
+                    "visual_description":"same object now blue","candidate_id":"CAND-b"
+                }})
+            td["timeline"].append(second)
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            (root/"TIR.json").write_text(json.dumps({
+                "candidates":[
+                    {"candidate_id":"CAND-a","status":"tracked","resolution_status":"resolved","resolved_entity_id":entity_id},
+                    {"candidate_id":"CAND-b","status":"tracked","resolution_status":"resolved","resolved_entity_id":entity_id}
+                ],
+                "correspondence_investigations":[{
+                    "correspondence_id":"CORR-temporal","candidate_refs":["CAND-a","CAND-b"],
+                    "compared_observation_refs":["OBS-a","OBS-b"],
+                    "hypotheses":[{
+                        "hypothesis_id":"HYP-temporal","candidate_refs":["CAND-a","CAND-b"],
+                        "compared_observation_refs":["OBS-a","OBS-b"],
+                        "relation":"same_instance","status":"confirmed",
+                        "continuity_cues":["shape","spatial_relationship","temporal_order"],
+                        "observation_refs":["OBS-a","OBS-b"]
+                    }]
+                }]
+            }),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"],"CHECKED")
+            self.assertEqual(report["result"],"PASS",report["errors"])
+
+    def test_temporal_correspondence_rejects_observation_candidate_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); self.make_packet(root)
+            td=json.loads((root/"TD.json").read_text())
+            td["source"]={"source_id":"SRC-test"}
+            td["timeline"][0]["observation_id"]="OBS-a"
+            td["timeline"][0]["observation"]={
+                "source_id":"SRC-test","region":{"description":"first view"},
+                "visual_description":"object","candidate_id":"CAND-outside"
+            }
+            (root/"TD.json").write_text(json.dumps(td),encoding="utf-8")
+            (root/"TIR.json").write_text(json.dumps({
+                "candidates":[{"candidate_id":"CAND-a","status":"tracked"},{"candidate_id":"CAND-b","status":"tracked"}],
+                "correspondence_investigations":[{
+                    "correspondence_id":"CORR-temporal","candidate_refs":["CAND-a","CAND-b"],
+                    "compared_observation_refs":["OBS-a","OBS-missing"],
+                    "hypotheses":[{
+                        "hypothesis_id":"HYP-temporal","candidate_refs":["CAND-a","CAND-b"],
+                        "compared_observation_refs":["OBS-a","OBS-missing"],
+                        "relation":"same_instance","status":"proposed"
+                    }]
+                }]
+            }),encoding="utf-8")
+            report=check_packet(root)
+            self.assertEqual(report["correspondence_integrity"],"FAIL")
+            self.assertTrue(any("whose candidate is outside" in e for e in report["errors"]))
+
 if __name__ == "__main__":
     unittest.main()
