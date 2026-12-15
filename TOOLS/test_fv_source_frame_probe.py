@@ -207,7 +207,7 @@ class SourceFrameProbeTests(unittest.TestCase):
             }), encoding="utf-8")
             (root / "MSRM.json").write_text(json.dumps({
                 "packet_id": "PKT-test",
-                "scenes": [],
+                "scenes": [{"scene_id": "SCN-test", "entities": []}],
             }), encoding="utf-8")
             (root / "TD.json").write_text(json.dumps({
                 "packet_id": "PKT-test",
@@ -217,7 +217,7 @@ class SourceFrameProbeTests(unittest.TestCase):
                     "duration_s": 1.0,
                     "dimensions": "128x96",
                 },
-                "timeline": [interval],
+                "timeline": [{**interval, "scene_id": "SCN-test", "visible": []}],
             }), encoding="utf-8")
             (root / "dispute.json").write_text('{"status":"none"}', encoding="utf-8")
 
