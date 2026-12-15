@@ -1,4 +1,5 @@
 import binascii
+from collections import deque
 import hashlib
 import json
 import struct
@@ -894,6 +895,135 @@ class EndToEndTemporalPacketTests(unittest.TestCase):
             disk(42, 45, 15, (205, 45, 48))
             notch(42, 45)
         return cls._png(width, height, pixels)
+
+    @staticmethod
+    def _decode_fixture_png(path):
+        """Decode the deliberately simple RGB/filter-0 PNGs made by _png."""
+        data = path.read_bytes()
+        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise AssertionError("fixture is not a PNG")
+        offset, compressed = 8, bytearray()
+        width = height = colour_type = bit_depth = None
+        while offset < len(data):
+            length = struct.unpack(">I", data[offset:offset + 4])[0]
+            kind = data[offset + 4:offset + 8]
+            payload = data[offset + 8:offset + 8 + length]
+            offset += 12 + length
+            if kind == b"IHDR":
+                width, height, bit_depth, colour_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+                if (bit_depth, colour_type, compression, filtering, interlace) != (8, 2, 0, 0, 0):
+                    raise AssertionError("unsupported fixture PNG encoding")
+            elif kind == b"IDAT":
+                compressed.extend(payload)
+            elif kind == b"IEND":
+                break
+        raw = zlib.decompress(bytes(compressed))
+        stride = width * 3
+        rows = []
+        cursor = 0
+        for _ in range(height):
+            filter_type = raw[cursor]
+            cursor += 1
+            if filter_type != 0:
+                raise AssertionError("fixture PNG must use filter type 0")
+            row = raw[cursor:cursor + stride]
+            cursor += stride
+            rows.append([tuple(row[x:x + 3]) for x in range(0, stride, 3)])
+        return rows
+
+    @staticmethod
+    def _components(mask):
+        height = len(mask)
+        width = len(mask[0]) if height else 0
+        seen, found = set(), []
+        for y in range(height):
+            for x in range(width):
+                if not mask[y][x] or (x, y) in seen:
+                    continue
+                queue = deque([(x, y)])
+                seen.add((x, y))
+                points = []
+                while queue:
+                    px, py = queue.popleft()
+                    points.append((px, py))
+                    for nx, ny in ((px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)):
+                        if 0 <= nx < width and 0 <= ny < height and mask[ny][nx] and (nx, ny) not in seen:
+                            seen.add((nx, ny))
+                            queue.append((nx, ny))
+                found.append(points)
+        return found
+
+    @classmethod
+    def _independent_frame_read(cls, path):
+        """Extract coloured connected components and local white marks without reading FV packet files."""
+        pixels = cls._decode_fixture_png(path)
+        height, width = len(pixels), len(pixels[0])
+        red_mask = [[r > 150 and r > g * 2 and r > b * 2 for r, g, b in row] for row in pixels]
+        blue_mask = [[b > 150 and b > r * 2 and b > g * 1.2 for r, g, b in row] for row in pixels]
+        white_mask = [[r > 245 and g > 245 and b > 240 for r, g, b in row] for row in pixels]
+        marks = []
+        for component in cls._components(white_mask):
+            if len(component) >= 10:
+                marks.append((
+                    sum(x for x, _ in component) / len(component),
+                    sum(y for _, y in component) / len(component),
+                ))
+        objects = []
+        for colour, mask in (("red", red_mask), ("blue", blue_mask)):
+            for component in cls._components(mask):
+                if len(component) < 100:
+                    continue
+                cx = sum(x for x, _ in component) / len(component)
+                cy = sum(y for _, y in component) / len(component)
+                nearest = min(marks, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2) if marks else None
+                objects.append({
+                    "colour": colour,
+                    "centre": (round(cx), round(cy)),
+                    "area": len(component),
+                    "mark_offset": None if nearest is None else (round(nearest[0] - cx), round(nearest[1] - cy)),
+                })
+        return sorted(objects, key=lambda obj: (obj["centre"][0], obj["centre"][1]))
+
+    def test_source_frames_independently_recover_temporal_visual_structure(self):
+        """A pixel-only probe reads source images first; packet claims are checked afterwards."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "packet"
+            root.mkdir()
+            self._make_temporal_packet(root)
+            snapshot_dir = root / "snapshot" / "objs"
+
+            before = self._independent_frame_read(snapshot_dir / "before.png")
+            occluded = self._independent_frame_read(snapshot_dir / "occluded.png")
+            reappeared = self._independent_frame_read(snapshot_dir / "reappeared.png")
+            co_present = self._independent_frame_read(snapshot_dir / "co_present.png")
+
+            # These observations are derived solely from decoded pixels, before loading OI/TD/TIR.
+            self.assertEqual(len(before), 1)
+            self.assertEqual(before[0]["colour"], "red")
+            self.assertEqual(before[0]["centre"], (42, 45))
+            self.assertEqual(before[0]["mark_offset"], (5, -5))
+            self.assertEqual(occluded, [])
+            self.assertEqual(len(reappeared), 1)
+            self.assertEqual(reappeared[0]["colour"], "blue")
+            self.assertEqual(reappeared[0]["centre"], (116, 45))
+            self.assertEqual(reappeared[0]["mark_offset"], before[0]["mark_offset"])
+            self.assertEqual(len(co_present), 2)
+            self.assertEqual({obj["colour"] for obj in co_present}, {"red", "blue"})
+            self.assertEqual({obj["centre"] for obj in co_present}, {(42, 45), (116, 45)})
+            self.assertTrue(all(obj["mark_offset"] == (5, -5) for obj in co_present))
+
+            # Only after the independent read do we inspect the authored FV claims.
+            td = json.loads((root / "TD.json").read_text(encoding="utf-8"))
+            tir = json.loads((root / "TIR.json").read_text(encoding="utf-8"))
+            oi = json.loads((root / "OI.json").read_text(encoding="utf-8"))
+            self.assertEqual(td["changes"][0]["before"], "red")
+            self.assertEqual(td["changes"][0]["after"], "blue")
+            self.assertEqual(td["changes"][0]["id"], oi["entities"][0]["canonical_id"])
+            same = tir["correspondence_investigations"][0]["hypotheses"][0]
+            distinct = tir["correspondence_investigations"][1]["hypotheses"][0]
+            self.assertEqual(same["relation"], "same_instance")
+            self.assertEqual(distinct["relation"], "distinct_instances")
+            self.assertEqual(len(oi["entities"]), 2)
 
     def _make_temporal_packet(self, root):
         packet_id = "PKT-temporal-demo"
