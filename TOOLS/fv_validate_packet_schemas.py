@@ -464,6 +464,132 @@ def check_packet(packet: Path, validators=None, require_td=False):
     if candidate_lineage_unverifiable_count:
         warnings.append(f"{candidate_lineage_unverifiable_count} candidate lineage reference(s) could not be checked because TIR.json was absent")
 
+    # Structured candidate correspondence: validate references and only enforce
+    # identity consistency for explicitly confirmed hypotheses.
+    correspondence_errors = []
+    correspondence_structured_count = 0
+    correspondence_legacy_count = 0
+    correspondence_reference_count = 0
+    correspondence_records = _as_list(tir.get("correspondence_investigations") if isinstance(tir, dict) else None)
+    correspondence_ids = set()
+    hypothesis_ids = set()
+    candidate_records = {
+        c.get("candidate_id"): c for c in _as_list(tir.get("candidates") if isinstance(tir, dict) else None)
+        if isinstance(c, dict) and isinstance(c.get("candidate_id"), str)
+    }
+    confirmed_same_pairs = []
+    confirmed_distinct_pairs = []
+    for ci, investigation in enumerate(correspondence_records):
+        if not isinstance(investigation, dict):
+            continue
+        hypotheses = _as_list(investigation.get("hypotheses"))
+        corr_id = investigation.get("correspondence_id")
+        if not isinstance(corr_id, str) or not hypotheses:
+            correspondence_legacy_count += 1
+            continue
+        correspondence_structured_count += 1
+        where = f"TIR.correspondence_investigations[{ci}]"
+        if corr_id in correspondence_ids:
+            message = f"{where} repeats correspondence_id {corr_id}"
+            errors.append(message); correspondence_errors.append(message)
+        correspondence_ids.add(corr_id)
+        investigation_candidates = _as_list(investigation.get("candidate_refs"))
+        if len(investigation_candidates) < 2 or len(set(x for x in investigation_candidates if isinstance(x, str))) != len(investigation_candidates):
+            message = f"{where}.candidate_refs must contain at least two unique candidate IDs"
+            errors.append(message); correspondence_errors.append(message)
+        for candidate_ref in investigation_candidates:
+            correspondence_reference_count += 1
+            if not isinstance(candidate_ref, str) or candidate_ref not in candidate_ids:
+                message = f"{where}.candidate_refs references unknown TIR candidate_id {candidate_ref}"
+                errors.append(message); correspondence_errors.append(message)
+        for hi, hypothesis in enumerate(hypotheses):
+            if not isinstance(hypothesis, dict):
+                continue
+            hwhere = f"{where}.hypotheses[{hi}]"
+            hid = hypothesis.get("hypothesis_id")
+            if isinstance(hid, str):
+                if hid in hypothesis_ids:
+                    message = f"{hwhere} repeats hypothesis_id {hid}"
+                    errors.append(message); correspondence_errors.append(message)
+                hypothesis_ids.add(hid)
+            refs = _as_list(hypothesis.get("candidate_refs"))
+            if len(refs) < 2 or len(set(x for x in refs if isinstance(x, str))) != len(refs):
+                message = f"{hwhere}.candidate_refs must contain at least two unique candidate IDs"
+                errors.append(message); correspondence_errors.append(message)
+            for candidate_ref in refs:
+                correspondence_reference_count += 1
+                if not isinstance(candidate_ref, str) or candidate_ref not in candidate_ids:
+                    message = f"{hwhere}.candidate_refs references unknown TIR candidate_id {candidate_ref}"
+                    errors.append(message); correspondence_errors.append(message)
+                elif candidate_ref not in investigation_candidates:
+                    message = f"{hwhere}.candidate_refs candidate {candidate_ref} is outside its investigation candidate_refs"
+                    errors.append(message); correspondence_errors.append(message)
+            for field in ("observation_refs", "snapshot_refs"):
+                valid_ids = observation_ids if field == "observation_refs" else snapshot_ids
+                for evidence_ref in _as_list(hypothesis.get(field)):
+                    correspondence_reference_count += 1
+                    if evidence_ref not in valid_ids:
+                        message = f"{hwhere}.{field} references unknown {('observation_id' if field == 'observation_refs' else 'snapshot_id')} {evidence_ref}"
+                        errors.append(message); correspondence_errors.append(message)
+            for ei, component in enumerate(_as_list(hypothesis.get("component_evidence"))):
+                if not isinstance(component, dict):
+                    continue
+                cwhere = f"{hwhere}.component_evidence[{ei}]"
+                for field in ("observation_refs", "snapshot_refs"):
+                    valid_ids = observation_ids if field == "observation_refs" else snapshot_ids
+                    for evidence_ref in _as_list(component.get(field)):
+                        correspondence_reference_count += 1
+                        if evidence_ref not in valid_ids:
+                            message = f"{cwhere}.{field} references unknown {('observation_id' if field == 'observation_refs' else 'snapshot_id')} {evidence_ref}"
+                            errors.append(message); correspondence_errors.append(message)
+            if hypothesis.get("status") == "confirmed":
+                relation = hypothesis.get("relation")
+                if relation in ("same_instance", "distinct_instances") and len(refs) == 2 and all(isinstance(x, str) for x in refs):
+                    pair = tuple(sorted(refs))
+                    (confirmed_same_pairs if relation == "same_instance" else confirmed_distinct_pairs).append((pair, hwhere))
+    for pair, same_where in confirmed_same_pairs:
+        for distinct_pair, distinct_where in confirmed_distinct_pairs:
+            if pair == distinct_pair:
+                message = f"{same_where} and {distinct_where} make contradictory confirmed correspondence claims for {pair}"
+                errors.append(message); correspondence_errors.append(message)
+    # Union confirmed same-instance pairs to detect transitive contradictions.
+    parent = {candidate_id: candidate_id for candidate_id in candidate_ids}
+    def candidate_root(value):
+        while parent.get(value, value) != value:
+            parent[value] = parent.get(parent[value], parent[parent[value]])
+            value = parent[value]
+        return value
+    for pair, _ in confirmed_same_pairs:
+        a, b = pair
+        ra, rb = candidate_root(a), candidate_root(b)
+        if ra != rb:
+            parent[rb] = ra
+    for pair, where in confirmed_distinct_pairs:
+        if candidate_root(pair[0]) == candidate_root(pair[1]):
+            message = f"{where} contradicts a transitive confirmed same_instance correspondence"
+            errors.append(message); correspondence_errors.append(message)
+    for pair, where in confirmed_same_pairs:
+        resolved = {candidate_records.get(ref, {}).get("resolved_entity_id") for ref in pair}
+        resolved.discard(None)
+        if len(resolved) > 1:
+            message = f"{where} confirms same_instance for candidates already resolved to different OI identities"
+            errors.append(message); correspondence_errors.append(message)
+    for pair, where in confirmed_distinct_pairs:
+        a, b = (candidate_records.get(ref, {}).get("resolved_entity_id") for ref in pair)
+        if isinstance(a, str) and a == b:
+            message = f"{where} confirms distinct_instances for candidates resolved to the same OI identity"
+            errors.append(message); correspondence_errors.append(message)
+    correspondence_integrity = (
+        "FAIL" if correspondence_errors else
+        "PARTIAL" if correspondence_legacy_count else
+        "CHECKED" if correspondence_structured_count else
+        "NOT_ASSESSABLE"
+    )
+    if correspondence_legacy_count:
+        warnings.append(f"{correspondence_legacy_count} TIR correspondence investigation(s) remain in legacy free-form form")
+    if correspondence_integrity == "NOT_ASSESSABLE":
+        warnings.append("No structured TIR correspondence hypotheses were available for reference and consistency checks")
+
     provenance = docs.get("packet_provenance.json")
     is_video = isinstance(provenance, dict) and isinstance(provenance.get("media"), dict) and provenance["media"].get("media_type") == "video"
     if (require_td or is_video) and "TD.json" not in docs:
@@ -523,6 +649,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
         "assertion_evidence_integrity": assertion_evidence_integrity,
         "observation_record_integrity": observation_record_integrity,
         "candidate_lineage_integrity": candidate_lineage_integrity,
+        "correspondence_integrity": correspondence_integrity,
         "compilation_gate": gate,
     }
     return {"packet": str(packet), "result": "PASS" if not errors else "FAIL", "files": files,
@@ -531,6 +658,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "assertion_evidence_integrity": assertion_evidence_integrity,
             "observation_record_integrity": observation_record_integrity,
             "candidate_lineage_integrity": candidate_lineage_integrity,
+            "correspondence_integrity": correspondence_integrity,
             "evidence_reference_integrity": {"status": evidence_reference_integrity, "checked_reference_count": evidence_reference_count, "unverifiable_reference_count": evidence_reference_unverifiable_count,
                 "per_assertion_traceability": assertion_evidence_integrity, "assertion_reference_count": assertion_evidence_count, "assertion_record_count": assertion_evidence_record_count, "limitation": "Reference integrity only; the validator does not assess whether cited source evidence semantically supports the assertion."},
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
