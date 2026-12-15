@@ -160,7 +160,7 @@ def check_packet(packet: Path, validators=None, require_td=False):
     source_duration = td_source.get("duration_s")
     source_id = td_source.get("source_id")
     source_dimensions = td_source.get("dimensions")
-    dimension_match = re.fullmatch(r"\\s*(\\d+)\\s*[xX]\\s*(\\d+)\\s*", source_dimensions) if isinstance(source_dimensions, str) else None
+    dimension_match = re.fullmatch(r"\s*(\d+)\s*[xX]\s*(\d+)\s*", source_dimensions) if isinstance(source_dimensions, str) else None
     source_width, source_height = (int(dimension_match.group(1)), int(dimension_match.group(2))) if dimension_match else (None, None)
     observation_record_count = 0
     observation_record_legacy_count = 0
