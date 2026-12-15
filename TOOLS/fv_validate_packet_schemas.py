@@ -209,13 +209,34 @@ def check_packet(packet: Path, validators=None, require_td=False):
             "scope": "Structural validation only; a schema or structural failure does not establish FV semantic invalidity and is not an independent visual audit.",
             "checks": checks, "errors": errors, "warnings": warnings, "compilation_gate": gate}
 
+def write_report(reports, destination: Path, packets: list[Path]) -> Path:
+    """Write a JSON validation artifact without placing it inside an input packet."""
+    target = destination.expanduser().resolve()
+    for packet in packets:
+        packet_root = packet.expanduser().resolve()
+        try:
+            target.relative_to(packet_root)
+        except ValueError:
+            continue
+        raise ValueError(f"report destination must be outside the packet directory: {packet_root}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(reports, indent=2) + "\\n", encoding="utf-8")
+    return target
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("packets", nargs="+", type=Path)
     ap.add_argument("--video", action="store_true", help="require TD.json for video reconstruction targets")
     ap.add_argument("--json", action="store_true", help="print a JSON report")
+    ap.add_argument("--report", type=Path, help="write the JSON validation report to this path (outside all packet directories)")
     args = ap.parse_args(argv)
     reports = [check_packet(p, require_td=args.video) for p in args.packets]
+    if args.report:
+        try:
+            write_report(reports, args.report, args.packets)
+        except (OSError, ValueError) as exc:
+            ap.error(f"cannot write validation report: {exc}")
     if args.json: print(json.dumps(reports, indent=2))
     else:
         for report in reports:
