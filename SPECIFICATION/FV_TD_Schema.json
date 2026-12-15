@@ -54,7 +54,7 @@
         }
       ],
       "additionalProperties": true,
-      "description": "Which identity changed (id, or legacy entity_id) is required; a change description is strongly recommended.",
+      "description": "A source-grounded temporal change attached to a persistent identity (id, or legacy entity_id). Structured before/after values and observation references are additive; legacy free-form change descriptions remain accepted.",
       "properties": {
         "event_id": {
           "$ref": "#/$defs/typedId"
@@ -88,6 +88,26 @@
         },
         "at_frame": {
           "type": "integer"
+        },
+        "property_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional entity-relative JSON Pointer identifying the property that changed."
+        },
+        "before": {
+          "description": "Prior source-grounded value; may be any JSON value."
+        },
+        "after": {
+          "description": "New source-grounded value; may be any JSON value."
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedId"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "TD observation IDs supporting the recorded transition."
         }
       }
     },
